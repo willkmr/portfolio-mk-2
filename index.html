@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Will Kommor · portfolio prototype</title>
-<meta name="claude:search" content="A working prototype of a minimal designer portfolio. Large angled cuts sit behind the layout and are recoloured by a stepped gradient map, so where cuts overlap they land on set palette colours. Home, Work, a case study, About and Contact each rearrange the cuts to frame that page's layout. A small tuning panel switches heading fonts, palettes and light or dark.">
+<meta name="claude:search" content="A working prototype of a minimal designer portfolio. Large angled cuts sit behind the layout, and wherever they overlap the colour steps to the next set palette colour. Home, Work, a case study, About and Contact each rearrange the cuts to frame that page's layout. A small tuning panel switches heading fonts, palettes and light or dark.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Anton&family=Bebas+Neue&family=Big+Shoulders+Display:wght@800;900&family=League+Gothic&family=Saira+Extra+Condensed:wght@800&family=Six+Caps&display=swap" rel="stylesheet">
@@ -110,6 +110,7 @@ main{position:relative;z-index:1}
 .tune .r button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);min-width:140px}
 .sw{display:flex;height:18px;margin:2px 0 10px;box-shadow:0 0 0 1px var(--ink)}.sw i{flex:1}
 #fps{font-variant-numeric:tabular-nums;font-weight:600}
+#meter{position:fixed;left:8px;top:68px;z-index:5;background:#000c;color:#fff;font:600 12px/1.3 ui-monospace,Menlo,monospace;padding:6px 8px;pointer-events:none;white-space:pre}
 
 @media (max-width:760px){
   #hero{align-items:flex-start;padding-top:104px}
@@ -141,23 +142,8 @@ main{position:relative;z-index:1}
 </style>
 </head>
 <body>
-<svg id="stage" aria-hidden="true">
-  <defs>
-    <!-- Stepped gradient map: greyscale, then a lookup table built in script so each overlap depth lands on one palette colour. -->
-    <filter id="gmap" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">
-      <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/>
-      <feComponentTransfer>
-        <feFuncR id="fr" type="discrete" tableValues="0 1"/>
-        <feFuncG id="fg" type="discrete" tableValues="0 1"/>
-        <feFuncB id="fb" type="discrete" tableValues="0 1"/>
-      </feComponentTransfer>
-    </filter>
-  </defs>
-  <g id="layer" filter="url(#gmap)">
-    <rect id="bg" x="0" y="0" width="100" height="100" fill="#fff"/>
-    <g id="cuts"></g>
-  </g>
-</svg>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="meter" hidden></div>
 
 <nav class="nav" aria-label="Main"><div class="wrap">
   <a class="brand" href="#home">Will Kommor</a>
@@ -256,8 +242,12 @@ const PALETTES = {
 };
 const DARK_BASE = '#15161b';   // With Base: Dark, this becomes the page colour, the accents run deepest first and the light base becomes the ink.
 
-// Every cut is black at this opacity. One, two or three stacked cuts give greys the map snaps to depth 1, 2, 3.
-const CUT_ALPHA = 0.3;
+// How the map works: each spot is painted by how many cuts cover it. One cut gets the depth 1
+// colour, two overlapping cuts the depth 2 colour, three the depth 3 colour, so overlaps always land
+// exactly on palette points. The colours are worked out per region, not blended live.
+// With Gradient map: Off, the same regions show the raw greys a gradient map would recolour.
+const GREYS = ['#ffffff', '#b3b3b3', '#7d7d7d', '#575757', '#000000'];
+const MAX_DPR = 1.5;   // canvas resolution cap; cuts are flat shapes, so this costs no visible sharpness on edges worth having
 
 // Heading fonts. Leading comes from each font's measured cap height: GAP is the space between
 // stacked lines as a share of cap height.
@@ -321,8 +311,10 @@ const PROJECTS = [
 ];
 
 /* ============ Engine ============ */
-const NS = 'http://www.w3.org/2000/svg', $ = s => document.querySelector(s);
-const svg = $('#stage'), layer = $('#layer'), bgEl = $('#bg'), host = $('#cuts');
+const $ = s => document.querySelector(s);
+// ?dpr=3 forces a pixel ratio, to stress-test phone-sized canvases on a desktop browser.
+const qd = +(/[?&]dpr=([\d.]+)/.exec(location.search) || [])[1];
+const cv = $('#stage'), ctx = cv.getContext('2d'), DPR = qd || Math.min(devicePixelRatio || 1, MAX_DPR);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G = window.gsap;
 let W = 1, H = 1, view = null, busy = 0;
@@ -333,13 +325,9 @@ $('#home-rows').innerHTML = PROJECTS.slice(0, 4).map((p, i) =>
 $('#cards').innerHTML = PROJECTS.map((p, i) =>
   `<a class="card" href="#project-${i + 1}"><div class="img">Image</div><div class="cap"><b>${p[0]}</b><span>${p[1]} · ${p[2]}</span></div></a>`).join('');
 
-const N = 3, S = [], els = [];
-for (let i = 0; i < N; i++) {
-  const el = document.createElementNS(NS, 'polygon');
-  el.setAttribute('fill', '#000'); el.setAttribute('fill-opacity', CUT_ALPHA);
-  host.appendChild(el); els.push(el);
-  S.push({ x0: 0, y0: 0, x1: 0, y1: 0, x2: 0, y2: 0, x3: 0, y3: 0, sp: 0 });
-}
+const N = 3, S = [];
+for (let i = 0; i < N; i++) S.push({ x0: 0, y0: 0, x1: 0, y1: 0, x2: 0, y2: 0, x3: 0, y3: 0, sp: 0 });
+let dirty = true;
 const phone = () => W < 761;
 
 function target(v) {
@@ -354,35 +342,45 @@ function target(v) {
   });
 }
 const t0 = performance.now();
+// One canvas, redrawn only when something moved: fill every cut with depth 1, then each pairwise
+// overlap (clip to one, fill the other) with depth 2, then the triple overlap with depth 3.
+let fills = ['', '', '', ''];
 function render(t) {
-  const s = scrollY, a = drift ? MOTION.drift : 0, tt = (t - t0) / 1000;
+  const s = scrollY, a = drift ? MOTION.drift : 0, tt = (t - t0) / 1000, P = [];
   for (let i = 0; i < N; i++) {
-    const o = S[i]; let str = '';
+    const o = S[i], p = new Path2D();
     for (let k = 0; k < 4; k++) {
       const dx = a * Math.sin(tt * 0.35 + i * 1.7 + k * 2.1), dy = a * Math.cos(tt * 0.28 + i * 2.3 + k * 1.3);
-      str += (o['x' + k] + dx).toFixed(1) + ',' + (o['y' + k] - s * o.sp + dy).toFixed(1) + ' ';
+      const x = o['x' + k] + dx, y = o['y' + k] - s * o.sp + dy;
+      k ? p.lineTo(x, y) : p.moveTo(x, y);
     }
-    els[i].setAttribute('points', str);
+    p.closePath(); P.push(p);
   }
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = fills[1]; for (const p of P) ctx.fill(p);
+  ctx.fillStyle = fills[2];
+  for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { ctx.save(); ctx.clip(P[i]); ctx.fill(P[j]); ctx.restore(); }
+  ctx.fillStyle = fills[3]; ctx.save(); ctx.clip(P[0]); ctx.clip(P[1]); ctx.fill(P[2]); ctx.restore();
+  dirty = false;
 }
 function moveTo(t, dur) {
   if (G) G.killTweensOf(S);
   t.forEach((o, i) => {
     if (!o) return;
     if (!G || !dur) Object.assign(S[i], o);
-    else G.to(S[i], { ...o, duration: dur, ease: MOTION.ease, delay: i * MOTION.stagger });
+    else G.to(S[i], { ...o, duration: dur, ease: MOTION.ease, delay: i * MOTION.stagger, onUpdate: () => { dirty = true; } });
   });
+  dirty = true;
 }
 function sizeStage() {
-  W = svg.clientWidth || innerWidth; H = svg.clientHeight || innerHeight;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  bgEl.setAttribute('width', W); bgEl.setAttribute('height', H);
+  W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); dirty = true;
 }
 
-/* Palette: a stepped table so each overlap depth maps to exactly one colour. */
+/* Palette */
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const toHex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
-const levels = [0, 1, 2, 3, 4].map(k => Math.pow(1 - CUT_ALPHA, k));
 function colours(name, isDark) {
   const c = PALETTES[name];
   // Dark: the deepest accent comes first so light text still reads on a single cut.
@@ -390,13 +388,8 @@ function colours(name, isDark) {
 }
 let cur = colours(palName, dark);
 function applyPal() {
-  const NT = 256, ch = [[], [], []];
-  for (let i = 0; i < NT; i++) {
-    const x = (i + 0.5) / NT; let k = 0, best = 9;
-    levels.forEach((g, j) => { const d = Math.abs(x - g); if (d < best) { best = d; k = j; } });
-    for (let c = 0; c < 3; c++) ch[c].push((cur[k][c] / 255).toFixed(3));
-  }
-  ['#fr', '#fg', '#fb'].forEach((id, c) => $(id).setAttribute('tableValues', ch[c].join(' ')));
+  fills = mapOn ? cur.map(toHex) : GREYS;
+  dirty = true;
   const r = document.documentElement.style;
   r.setProperty('--ink', toHex(cur[4])); r.setProperty('--paper', toHex(cur[0]));
   r.colorScheme = dark ? 'dark' : 'light';
@@ -457,30 +450,41 @@ B('#b-font').onclick = () => { fontIx = (fontIx + 1) % FONTS.length; applyFont()
 B('#b-pal').onclick = () => { const k = Object.keys(PALETTES); palName = k[(k.indexOf(palName) + 1) % k.length]; sync(); setPal(reduced ? 0 : 0.7); };
 B('#b-thm').onclick = () => { dark = !dark; sync(); setPal(reduced ? 0 : 0.7); };
 B('#b-drift').onclick = () => { drift = !drift; sync(); };
-B('#b-map').onclick = () => { mapOn = !mapOn; mapOn ? layer.setAttribute('filter', 'url(#gmap)') : layer.removeAttribute('filter'); sync(); };
+B('#b-map').onclick = () => { mapOn = !mapOn; applyPal(); sync(); };
 function sync() {
   B('#b-font').textContent = FONTS[fontIx].name; B('#b-pal').textContent = palName;
   B('#b-thm').textContent = dark ? 'Dark' : 'Light'; B('#b-drift').textContent = drift ? 'On' : 'Off';
   B('#b-map').textContent = mapOn ? 'On' : 'Off (raw greys)';
 }
 
-/* Loop */
-let frames = 0, last = performance.now();
+/* Loop: draw only when something changed (or drift is on); measure frame times for the meter. */
+const meter = $('#meter'), showMeter = /[?&]fps=1/.test(location.search);
+if (showMeter) meter.hidden = false;
+let frames = 0, last = performance.now(), prev = 0, worst = 0, drawSum = 0, draws = 0;
 function loop(t) {
-  render(t); frames++;
-  if (t - last > 500) { $('#fps').textContent = Math.round(frames * 1000 / (t - last)) + ' fps'; frames = 0; last = t; }
+  if (prev) { const dt = t - prev; if (dt > worst && dt < 1000) worst = dt; }
+  prev = t; frames++;
+  if (dirty || drift) { const a = performance.now(); render(t); drawSum += performance.now() - a; draws++; }
+  if (t - last > 1000) {
+    const fps = Math.round(frames * 1000 / (t - last)), dr = draws ? (drawSum / draws).toFixed(2) : '0';
+    $('#fps').textContent = fps + ' fps';
+    if (showMeter) meter.textContent = `${fps} fps avg\nworst frame ${Math.round(worst)} ms\ndraw ${dr} ms · ${draws} draws\nDPR ${DPR}`;
+    frames = 0; last = t; worst = 0; drawSum = 0; draws = 0;
+  }
   requestAnimationFrame(loop);
 }
-const ro = new ResizeObserver(() => { const w = svg.clientWidth, h = svg.clientHeight; if (w === W && h === H) return; sizeStage(); relayout(0.3); });
+addEventListener('scroll', () => { dirty = true; }, { passive: true });
+document.addEventListener('visibilitychange', () => { prev = 0; last = performance.now(); frames = 0; });
+const ro = new ResizeObserver(() => { const w = cv.clientWidth, h = cv.clientHeight; if (w === W && h === H) return; sizeStage(); relayout(0.3); });
 
 function boot(d) {
   d = d || {};
   if (PALETTES[d.pal]) palName = d.pal;
   dark = !!d.dark; fontIx = (d.font | 0) % FONTS.length; if (d.drift === false) drift = false;
-  if (d.map === false) { mapOn = false; layer.removeAttribute('filter'); }
+  if (d.map === false) mapOn = false;
   cur = colours(palName, dark); applyPal(); applyFont(); sync(); sizeStage();
   S.forEach(o => OFF.d.forEach(([x, y], k) => { o['x' + k] = x * W; o['y' + k] = y * H; }));
-  ro.observe(svg);
+  ro.observe(cv);
   addEventListener('hashchange', go);
   if (document.fonts) document.fonts.ready.then(() => { applyFont(); relayout(0.4); });
   go(); requestAnimationFrame(loop);

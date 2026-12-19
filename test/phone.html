@@ -26,7 +26,8 @@ const VIEWS = ['home', 'work', 'project-1', 'about', 'contact'];
 const q = new URLSearchParams(location.search);
 const start = q.get('v') || 'home';
 const only = q.get('p'); // optional index to show one phone
-const site = '../index.html';
+const pass = ['fps', 'dpr'].filter(k => q.get(k)).map(k => k + '=' + q.get(k)).join('&');
+const site = '../index.html' + (pass ? '?' + pass : '');
 const row = document.getElementById('row'), bar = document.getElementById('bar');
 const frames = PHONES.filter((p, i) => only == null || String(i) === only).map(([name, w, h]) => {
   const f = document.createElement('figure');
