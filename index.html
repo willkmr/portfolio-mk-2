@@ -13,8 +13,13 @@
   --h1-font:'Big Shoulders Display','Arial Narrow',sans-serif;--h1-weight:900;--h1-lh:.84;--h1-ls:0}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-#stage{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;display:block;z-index:0;pointer-events:none}
+html{touch-action:manipulation}
+body{margin:0;position:relative;background:var(--paper);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+/* The cut layer lives inside the page, so the browser scrolls it with the content natively.
+   The canvas covers the viewport plus half a screen above and below, and moves only when a redraw recentres it. */
+#stagewrap{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;z-index:0;pointer-events:none}
+#stage{position:absolute;left:0;top:0;width:100%;display:block;will-change:transform}
+#vh{position:fixed;left:0;top:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 h1{font-family:var(--h1-font);font-weight:var(--h1-weight);line-height:var(--h1-lh);letter-spacing:var(--h1-ls);text-transform:uppercase;margin:0}
@@ -142,7 +147,7 @@ main{position:relative;z-index:1}
 </style>
 </head>
 <body>
-<canvas id="stage" aria-hidden="true"></canvas>
+<div id="stagewrap" aria-hidden="true"><canvas id="stage"></canvas></div><div id="vh"></div>
 <div id="meter" hidden></div>
 
 <nav class="nav" aria-label="Main"><div class="wrap">
@@ -317,7 +322,7 @@ const qd = +(/[?&]dpr=([\d.]+)/.exec(location.search) || [])[1];
 const cv = $('#stage'), ctx = cv.getContext('2d'), DPR = qd || Math.min(devicePixelRatio || 1, MAX_DPR);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G = window.gsap;
-let W = 1, H = 1, view = null, busy = 0;
+let W = 1, H = 1, CH = 2, PAD = 1, ty = 0, docH = 1, view = null, busy = 0;
 let palName = 'Riso', dark = false, mapOn = true, fontIx = 0, drift = !reduced;
 
 $('#home-rows').innerHTML = PROJECTS.slice(0, 4).map((p, i) =>
@@ -345,18 +350,21 @@ const t0 = performance.now();
 // One canvas, redrawn only when something moved: fill every cut with depth 1, then each pairwise
 // overlap (clip to one, fill the other) with depth 2, then the triple overlap with depth 3.
 let fills = ['', '', '', ''];
+function wantTy(s) { return Math.max(0, Math.min(s - PAD, docH - CH)); }
 function render(t) {
   const s = scrollY, a = drift ? MOTION.drift : 0, tt = (t - t0) / 1000, P = [];
+  ty = wantTy(s);
+  cv.style.transform = `translate3d(0,${ty}px,0)`;
   for (let i = 0; i < N; i++) {
-    const o = S[i], p = new Path2D();
+    const o = S[i], p = new Path2D(), off = s * (1 - o.sp) - ty;   // page-anchored cuts: document y; viewport ones: + scroll
     for (let k = 0; k < 4; k++) {
       const dx = a * Math.sin(tt * 0.35 + i * 1.7 + k * 2.1), dy = a * Math.cos(tt * 0.28 + i * 2.3 + k * 1.3);
-      const x = o['x' + k] + dx, y = o['y' + k] - s * o.sp + dy;
+      const x = o['x' + k] + dx, y = o['y' + k] + off + dy;
       k ? p.lineTo(x, y) : p.moveTo(x, y);
     }
     p.closePath(); P.push(p);
   }
-  ctx.clearRect(0, 0, W, H);
+  ctx.clearRect(0, 0, W, CH);
   ctx.fillStyle = fills[1]; for (const p of P) ctx.fill(p);
   ctx.fillStyle = fills[2];
   for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { ctx.save(); ctx.clip(P[i]); ctx.fill(P[j]); ctx.restore(); }
@@ -372,11 +380,15 @@ function moveTo(t, dur) {
   });
   dirty = true;
 }
+const vh = $('#vh');
 function sizeStage() {
-  W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight;
-  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); dirty = true;
+  W = document.documentElement.clientWidth || innerWidth; H = vh.clientHeight || innerHeight;
+  PAD = Math.ceil(H / 2); CH = H + 2 * PAD;
+  cv.style.height = CH + 'px';
+  cv.width = Math.round(W * DPR); cv.height = Math.round(CH * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); measureDoc(); dirty = true;
 }
+function measureDoc() { docH = document.documentElement.scrollHeight; }
 
 /* Palette */
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -473,9 +485,13 @@ function loop(t) {
   }
   requestAnimationFrame(loop);
 }
-addEventListener('scroll', () => { dirty = true; }, { passive: true });
+// Scrolling needs no redraw: the canvas scrolls with the page. Recentre only when the view nears its edge.
+addEventListener('scroll', () => { if (Math.abs(wantTy(scrollY) - ty) > PAD * 0.6) dirty = true; }, { passive: true });
 document.addEventListener('visibilitychange', () => { prev = 0; last = performance.now(); frames = 0; });
-const ro = new ResizeObserver(() => { const w = cv.clientWidth, h = cv.clientHeight; if (w === W && h === H) return; sizeStage(); relayout(0.3); });
+// Resize: only a real width or large-viewport height change moves the cuts (the iOS address bar doesn't).
+addEventListener('resize', () => { const w = document.documentElement.clientWidth, h = vh.clientHeight; if (w === W && h === H) return; sizeStage(); relayout(0.3); });
+// Page height changes (view swap, fonts, images) only update the overscan limits.
+const ro = new ResizeObserver(() => { measureDoc(); dirty = true; });
 
 function boot(d) {
   d = d || {};
@@ -484,7 +500,7 @@ function boot(d) {
   if (d.map === false) mapOn = false;
   cur = colours(palName, dark); applyPal(); applyFont(); sync(); sizeStage();
   S.forEach(o => OFF.d.forEach(([x, y], k) => { o['x' + k] = x * W; o['y' + k] = y * H; }));
-  ro.observe(cv);
+  ro.observe($('main'));
   addEventListener('hashchange', go);
   if (document.fonts) document.fonts.ready.then(() => { applyFont(); relayout(0.4); });
   go(); requestAnimationFrame(loop);
