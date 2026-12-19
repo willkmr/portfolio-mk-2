@@ -3,108 +3,135 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gradient map portfolio prototype</title>
-<meta name="claude:search" content="A working prototype of a minimalist portfolio website. Grey shapes sit in one fixed layer under a semi-transparent triangle and are recolored by a gradient map; moving between Home, Work, a project page, About and Contact tweens every shape into a new clustered layout. A small tuning panel switches palettes, heading fonts, triangle size and layout mirroring, turns the gradient map off and shows the frame rate.">
+<title>Will Kommor · portfolio prototype</title>
+<meta name="claude:search" content="A working prototype of a minimal designer portfolio. Large angled cuts sit behind the layout and are recoloured by a stepped gradient map, so where cuts overlap they land on set palette colours. Home, Work, a case study, About and Contact each rearrange the cuts to frame that page's layout. A small tuning panel switches heading fonts, palettes and light or dark.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,400..900&family=Big+Shoulders+Display:wght@900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Anton&family=Bebas+Neue&family=Big+Shoulders+Display:wght@800;900&family=League+Gothic&family=Saira+Extra+Condensed:wght@800&family=Six+Caps&display=swap" rel="stylesheet">
 <style>
-/* Heading font: the tuning panel swaps these three vars. */
-:root{color-scheme:light;--ink:#0b1d26;--paper:#f1faee;--mid:#2a9d8f;
-  --h1-font:'Anton',Impact,'Arial Narrow',sans-serif;--h1-weight:400;--h1-stretch:100%}
+:root{color-scheme:light;--ink:#1b1a2e;--paper:#f3efe6;
+  --h1-font:'Big Shoulders Display','Arial Narrow',sans-serif;--h1-weight:900;--h1-lh:.84;--h1-ls:0}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:80px}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;display:block;z-index:0;pointer-events:none}
 a{color:inherit}
-h1,.h1{font-family:var(--h1-font);font-weight:var(--h1-weight);font-stretch:var(--h1-stretch);text-transform:uppercase;line-height:.88;letter-spacing:0;margin:0}
-h2{font-size:13px;font-weight:600;margin:0 0 6px;opacity:.7}
-p{margin:0 0 1em;max-width:62ch}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1{font-family:var(--h1-font);font-weight:var(--h1-weight);line-height:var(--h1-lh);letter-spacing:var(--h1-ls);text-transform:uppercase;margin:0}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.02em;margin:0 0 14px}
+p{margin:0 0 1em;max-width:60ch}
+.wrap{max-width:1360px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+.img{background:repeating-linear-gradient(135deg,#d2d0cc 0 14px,#c8c6c2 14px 28px);display:flex;align-items:flex-end;padding:10px 12px;font-size:12px;color:#5b5a58}
 
 /* Nav */
-.nav{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:10px clamp(14px,3vw,36px);pointer-events:none}
-.nav a{pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-weight:600}
-.nav .brand{font-family:var(--h1-font);font-weight:var(--h1-weight);font-stretch:var(--h1-stretch);text-transform:uppercase;font-size:22px;letter-spacing:.01em;padding-left:0}
-.nav .links a[aria-current=page]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.nav{position:fixed;top:0;left:0;right:0;z-index:3;pointer-events:none}
+.nav .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+.nav a{pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.nav .brand{font-family:var(--h1-font);font-weight:var(--h1-weight);text-transform:uppercase;font-size:24px;letter-spacing:.01em}
+.nav .links{display:flex;gap:clamp(14px,2.4vw,28px)}
+.nav .links a[aria-current=page]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 
 main{position:relative;z-index:1}
 .view{display:none;opacity:0;transition:opacity .35s ease}
 .view.on{display:block}.view.show{opacity:1}
-.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,36px)}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:600;margin:0 8px 8px 0}
-.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-.note{font-size:13px;opacity:.65}
 
-/* Home */
-.home{min-height:100lvh;display:flex;align-items:flex-end;padding-bottom:clamp(28px,6vh,72px)}
-.home .wrap{width:100%;display:flex}
-.home .who{max-width:min(46vw,620px)}
-.home h1{font-size:clamp(64px,10.5vw,176px)}
-.home .lede{font-size:clamp(17px,1.5vw,20px);margin:16px 0 20px}
-.after{height:60vh;display:flex;align-items:center}
-body.mirror .home .wrap{justify-content:flex-end;text-align:right}
-body.mirror .home .who p{margin-left:auto}
+/* Home: hero (copy + featured project) then an index of selected work */
+#hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:96px 0 48px}
+#hero .wrap{width:100%;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:end}
+.hero-copy{grid-column:1/7;padding-bottom:8px}
+.hero-copy h1{font-size:clamp(72px,11vw,188px)}
+.hero-copy .lede{font-size:clamp(17px,1.4vw,20px);margin:22px 0 0;max-width:34ch}
+.feature{grid-column:8/13;text-decoration:none;display:block}
+.feature .img{aspect-ratio:4/5}
+.feature .cap{display:flex;justify-content:space-between;gap:12px;padding-top:10px;font-size:14px}
+.feature .cap b{font-weight:600}
+.index{padding:40px 0 120px}
+.label{font-size:13px;font-weight:600;letter-spacing:.02em;border-bottom:2px solid var(--ink);padding-bottom:10px;margin:0}
+.rows{list-style:none;margin:0;padding:0}
+.rows a{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,220px) 64px;gap:16px;align-items:baseline;padding:18px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent);text-decoration:none}
+.rows .n{font-size:13px;font-variant-numeric:tabular-nums;opacity:.7}
+.rows .t{font-family:var(--h1-font);font-weight:var(--h1-weight);text-transform:uppercase;font-size:clamp(28px,3.2vw,44px);line-height:1}
+.rows .c,.rows .y{font-size:14px;opacity:.75}.rows .y{text-align:right}
 
-/* Page heads */
-.head{padding-top:clamp(96px,16vh,150px);padding-bottom:36px}
-.head h1{font-size:clamp(52px,8vw,124px)}
-.head p{margin-top:14px}
+/* Page head band used by Work and the case study */
+.phead{padding:128px 0 56px}
+.phead h1{font-size:clamp(64px,10vw,168px)}
+.phead .row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.phead .count{font-size:14px;font-weight:600;padding-bottom:12px}
 
 /* Work grid */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(28px,4vw,48px);padding-bottom:120px}
-.tile{display:block;text-decoration:none;background:var(--paper);position:relative}
-.tile:focus-visible,.btn:focus-visible,.nav a:focus-visible,.tune button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.img{aspect-ratio:4/3;background:repeating-linear-gradient(135deg,#d4d4d4 0 12px,#c6c6c6 12px 24px);display:flex;align-items:flex-end;padding:8px 10px;font-size:12px;color:#555}
-.cap{padding:12px 2px 4px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.cap b{font-family:var(--h1-font);font-weight:var(--h1-weight);font-stretch:var(--h1-stretch);text-transform:uppercase;font-size:24px;line-height:1}
-.cap span{font-size:13px;opacity:.7;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 24px;padding:56px 0 140px}
+.card{text-decoration:none;display:block}
+.card .img{aspect-ratio:4/3}
+.card .cap{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding-top:12px}
+.card .cap b{font-family:var(--h1-font);font-weight:var(--h1-weight);text-transform:uppercase;font-size:32px;line-height:1}
+.card .cap span{font-size:13px;opacity:.75;text-align:right}
 
-/* Project */
-.band{height:42vh;height:42lvh;margin-top:64px}
-.article{max-width:760px;padding-bottom:120px}
-.article h1{font-size:clamp(48px,7vw,108px);margin-bottom:18px}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin:24px 0 36px;font-size:14px}
-.facts b{display:block;font-size:12px;opacity:.6;font-weight:600}
-.article .img{margin:0 0 32px}
-.article section{margin-bottom:28px}
-.article h3{font-family:var(--h1-font);font-weight:var(--h1-weight);font-stretch:var(--h1-stretch);text-transform:uppercase;font-size:30px;line-height:1;margin:0 0 10px}
-.next{display:flex;justify-content:space-between;border-top:2px solid var(--ink);padding-top:14px;font-weight:600}
+/* Case study */
+#proj-head .sum{font-size:clamp(17px,1.4vw,20px);margin-top:22px;max-width:46ch}
+#case{padding:56px 0 140px}
+#case .wrap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px}
+.meta{grid-column:1/4;align-self:start;position:sticky;top:88px;font-size:14px}
+.meta div{padding:10px 0;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.meta b{display:block;font-size:12px;font-weight:600;opacity:.7}
+.body{grid-column:5/13}
+.body .img{aspect-ratio:16/10;margin-bottom:40px}
+.body section{margin-bottom:40px}
+.body h2{font-family:var(--h1-font);font-weight:var(--h1-weight);text-transform:uppercase;font-size:36px;line-height:1;margin:0 0 12px}
+.next{display:flex;justify-content:space-between;border-top:2px solid var(--ink);padding-top:12px;font-weight:600}
 .next a{min-height:44px;display:inline-flex;align-items:center}
 
-/* About */
-.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center;min-height:100lvh;padding-top:96px;padding-bottom:80px}
-.portrait-w{display:flex;justify-content:center;padding:clamp(40px,6vw,80px)}
-#portrait{width:min(100%,340px);aspect-ratio:4/5;position:relative}
-.about h1{font-size:clamp(52px,7.5vw,116px);margin-bottom:18px}
-body.mirror .about .portrait-w{order:2}
+/* About: split screen */
+#about{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:96px 0 72px}
+#about .wrap{width:100%;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:center}
+.art{grid-column:1/6;display:flex;justify-content:center}
+#portrait{width:min(100%,360px);aspect-ratio:4/5}
+.bio{grid-column:7/13}
+.bio h1{font-size:clamp(64px,8vw,136px);margin-bottom:24px}
+.bio p{font-size:17px}
+.exp{list-style:none;padding:0;margin:28px 0 0;font-size:14px;max-width:520px}
+.exp li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.exp span{opacity:.7}
 
 /* Contact */
-.contact{min-height:100lvh;display:flex;flex-direction:column;justify-content:center;padding-top:80px;padding-bottom:80px}
-.contact h1{font-size:clamp(56px,10vw,160px)}
-.contact ul{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:6px 26px;font-weight:600;font-size:18px}
-.contact li a{min-height:44px;display:inline-flex;align-items:center}
-#band{height:1px;margin-top:26px}
+#contact{min-height:100vh;min-height:100svh;padding:140px 0 72px}
+#contact h1{font-size:clamp(64px,10vw,168px)}
+.mail{display:inline-block;font-size:clamp(22px,2.6vw,34px);font-weight:600;margin:28px 0 18px;text-underline-offset:6px}
+.links2{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 26px;font-weight:600}
+.links2 a{min-height:44px;display:inline-flex;align-items:center}
+.note{font-size:13px;opacity:.65}
 
 /* Tuning panel */
 .tune{position:fixed;right:12px;bottom:12px;z-index:4;font-size:13px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .tune button{font:600 13px Archivo,system-ui,sans-serif;min-height:44px;padding:0 14px;border:0;background:var(--ink);color:var(--paper);cursor:pointer}
-.tune .card{background:var(--paper);color:var(--ink);box-shadow:0 0 0 2px var(--ink);padding:12px;width:min(290px,calc(100vw - 24px));display:none}
-.tune.open .card{display:block}
-.tune .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
-.tune .row button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);min-width:132px;text-align:center}
-.sw{display:flex;height:16px;margin:2px 0 10px;box-shadow:0 0 0 1px var(--ink)}.sw i{flex:1}
+.tune .card2{background:var(--paper);color:var(--ink);box-shadow:0 0 0 2px var(--ink);padding:12px;width:min(290px,calc(100vw - 24px));display:none}
+.tune.open .card2{display:block}
+.tune .r{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.tune .r button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);min-width:140px}
+.sw{display:flex;height:18px;margin:2px 0 10px;box-shadow:0 0 0 1px var(--ink)}.sw i{flex:1}
 #fps{font-variant-numeric:tabular-nums;font-weight:600}
 
-@media (max-width:700px){
-  .home{align-items:flex-start;padding-top:15vh}
-  .home .who{max-width:100%}
-  .home h1{font-size:22vw}
-  #portrait{width:min(100%,220px)}
-  .about{grid-template-columns:minmax(0,1fr);padding-top:90px;min-height:0}
-  .portrait-w{padding:48px 48px 64px}
-  .facts{grid-template-columns:minmax(0,1fr)}
-  .band{height:34vh;height:34lvh}
-  body.mirror .about .portrait-w{order:0}
+@media (max-width:760px){
+  #hero{align-items:flex-start;padding-top:104px}
+  #hero .wrap{grid-template-columns:minmax(0,1fr);gap:40px}
+  .hero-copy,.feature{grid-column:1/-1}
+  .hero-copy h1{font-size:23vw}
+  .feature{width:78%;justify-self:end}
+  .rows a{grid-template-columns:36px minmax(0,1fr) 48px;padding:16px 0}
+  .rows .c{display:none}
+  .phead{padding:112px 0 40px}
+  .phead h1{font-size:22vw}
+  .cards{grid-template-columns:minmax(0,1fr);gap:40px;padding-top:40px}
+  #case .wrap{grid-template-columns:minmax(0,1fr)}
+  .meta,.body{grid-column:1/-1}
+  .meta{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;margin-bottom:24px}
+  #about{align-items:flex-start;padding-top:96px}
+  #about .wrap{grid-template-columns:minmax(0,1fr);gap:36px}
+  .art,.bio{grid-column:1/-1}
+  #portrait{width:62%}
+  .bio h1{font-size:22vw}
+  #contact{padding-top:120px}
+  #contact h1{font-size:20vw}
 }
 @media (prefers-reduced-motion:reduce){.view{transition:none}}
 </style>
@@ -112,92 +139,101 @@ body.mirror .about .portrait-w{order:2}
 <body>
 <svg id="stage" aria-hidden="true">
   <defs>
-    <!-- The gradient map "adjustment layer": greyscale, then a lookup table per channel. -->
+    <!-- Stepped gradient map: greyscale, then a lookup table built in script so each overlap depth lands on one palette colour. -->
     <filter id="gmap" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">
       <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/>
       <feComponentTransfer>
-        <feFuncR id="fr" type="table" tableValues="0 1"/>
-        <feFuncG id="fg" type="table" tableValues="0 1"/>
-        <feFuncB id="fb" type="table" tableValues="0 1"/>
+        <feFuncR id="fr" type="discrete" tableValues="0 1"/>
+        <feFuncG id="fg" type="discrete" tableValues="0 1"/>
+        <feFuncB id="fb" type="discrete" tableValues="0 1"/>
       </feComponentTransfer>
     </filter>
   </defs>
   <g id="layer" filter="url(#gmap)">
-    <rect id="bg" x="0" y="0" width="100" height="100"/>
-    <g id="shapes"></g>
-    <polygon id="tri" fill="#000"/>
+    <rect id="bg" x="0" y="0" width="100" height="100" fill="#fff"/>
+    <g id="cuts"></g>
   </g>
 </svg>
 
-<nav class="nav" aria-label="Main">
+<nav class="nav" aria-label="Main"><div class="wrap">
   <a class="brand" href="#home">Will Kommor</a>
   <span class="links"><a href="#work" data-v="work">Work</a><a href="#about" data-v="about">About</a><a href="#contact" data-v="contact">Contact</a></span>
-</nav>
+</div></nav>
 
 <main>
   <section class="view" id="v-home" aria-label="Home">
-    <div class="home"><div class="wrap"><div class="who">
-      <h1>Will<br>Kommor</h1>
-      <p class="lede">Digital artist and systems designer for immersive spaces.</p>
-      <p><a class="btn" href="#work">See the work</a><a class="btn ghost" href="#about">About</a></p>
-      <p class="note">Prototype: all copy and images are placeholders.</p>
-    </div></div></div>
-    <div class="after" aria-hidden="true"></div>
+    <div id="hero"><div class="wrap">
+      <div class="hero-copy">
+        <p class="eyebrow">Interactive designer</p>
+        <h1>Will<br>Kommor</h1>
+        <p class="lede">Placeholder line: interfaces and systems for screens and physical spaces.</p>
+      </div>
+      <a class="feature" id="feature" href="#project-1"><div class="img">Featured project image</div><span class="cap"><b>Project one</b><span>Interactive installation</span></span></a>
+    </div></div>
+    <div class="wrap index">
+      <h2 class="label">Selected work</h2>
+      <ol class="rows" id="home-rows"></ol>
+      <p class="note" style="margin-top:16px">Prototype: all copy and images are placeholders.</p>
+    </div>
   </section>
 
   <section class="view" id="v-work" aria-label="Work">
-    <div class="wrap head"><h1>Work</h1><p>Six placeholder projects. Each tile is framed by one of the shared shapes.</p></div>
-    <div class="wrap grid" id="grid"></div>
+    <header class="phead" id="work-head"><div class="wrap row">
+      <h1>Work</h1><span class="count">06 projects</span>
+    </div></header>
+    <div class="wrap"><div class="cards" id="cards"></div></div>
   </section>
 
-  <section class="view" id="v-project" aria-label="Project">
-    <div class="band" id="ph"></div>
-    <article class="wrap article">
-      <h2 id="p-kicker">Case study</h2>
+  <section class="view" id="v-project" aria-label="Case study">
+    <header class="phead" id="proj-head"><div class="wrap">
+      <p class="eyebrow" id="p-kicker">Case study</p>
       <h1 id="p-title">Project one</h1>
-      <p id="p-sum">One-sentence summary of the project: what it is, who it was for, and what it let people do.</p>
-      <div class="facts"><div><b>Role</b>Design and development</div><div><b>Platform</b>Touchscreen, web</div><div><b>Year</b>2026</div></div>
-      <div class="img">Hero image</div>
-      <section><h3>The problem</h3><p>Placeholder copy. Describe the situation and the constraint that shaped everything else, in two or three sentences a hiring manager can scan.</p></section>
-      <section><h3>Interface decisions</h3><p>Placeholder copy. Walk through the two or three choices that mattered most, each with the screen that shows it.</p></section>
-      <div class="img">Process image</div>
-      <section><h3>The result</h3><p>Placeholder copy. What shipped, how people used it, and what you would change next time.</p></section>
-      <div class="next"><a href="#work">All work</a><a id="p-next" href="#project-2">Next project</a></div>
-    </article>
+      <p class="sum">One-sentence summary of the project: what it is, who it was for, and what it let people do.</p>
+    </div></header>
+    <div id="case"><div class="wrap">
+      <aside class="meta"><div><b>Role</b>Design and development</div><div><b>Platform</b>Touchscreen, web</div><div><b>Year</b>2026</div><div><b>Tools</b>Figma, Unity</div></aside>
+      <div class="body">
+        <div class="img">Hero image</div>
+        <section><h2>The problem</h2><p>Placeholder copy. Describe the situation and the constraint that shaped everything else, in two or three sentences a hiring manager can scan.</p></section>
+        <section><h2>Interface decisions</h2><p>Placeholder copy. Walk through the two or three choices that mattered most, each with the screen that shows it.</p></section>
+        <div class="img">Process image</div>
+        <section><h2>The result</h2><p>Placeholder copy. What shipped, how people used it, and what you would change next time.</p></section>
+        <div class="next"><a href="#work">All work</a><a id="p-next" href="#project-2">Next project</a></div>
+      </div>
+    </div></div>
   </section>
 
   <section class="view" id="v-about" aria-label="About">
-    <div class="wrap about">
-      <div class="portrait-w"><div id="portrait" class="img">Portrait</div></div>
-      <div>
+    <div id="about"><div class="wrap">
+      <div class="art"><div id="portrait" class="img">Portrait</div></div>
+      <div class="bio">
         <h1>About</h1>
         <p>A short bio sits here: what you make, where you have made it, and what you are looking for next. Two or three sentences is plenty.</p>
-        <p>A second paragraph can carry the generalist story, the range of past work and why it adds up.</p>
-        <p><a class="btn" href="#contact">Get in touch</a></p>
+        <p>A second paragraph can carry the generalist story and why the range adds up.</p>
+        <ul class="exp"><li>Role, studio<span>Years</span></li><li>Role, studio<span>Years</span></li><li>Role, studio<span>Years</span></li></ul>
       </div>
-    </div>
+    </div></div>
   </section>
 
   <section class="view" id="v-contact" aria-label="Contact">
-    <div class="wrap contact">
-      <h1>Say hello</h1>
-      <div id="band"></div>
-      <ul><li><a href="#contact">Email</a></li><li><a href="#contact">LinkedIn</a></li><li><a href="#contact">Résumé</a></li></ul>
-      <p class="note" style="margin-top:14px">Placeholder links.</p>
-    </div>
+    <div id="contact"><div class="wrap">
+      <h1>Let’s make<br>something</h1>
+      <a class="mail" href="#contact">email@placeholder</a>
+      <ul class="links2"><li><a href="#contact">LinkedIn</a></li><li><a href="#contact">Résumé</a></li><li><a href="#contact">Instagram</a></li></ul>
+      <p class="note">Placeholder links.</p>
+    </div></div>
   </section>
 </main>
 
 <div class="tune" id="tune">
-  <div class="card" role="group" aria-label="Prototype controls">
+  <div class="card2" role="group" aria-label="Prototype controls">
     <div class="sw" id="sw"></div>
-    <div class="row"><span>Palette</span><button id="b-pal" type="button">Tidepool</button></div>
-    <div class="row"><span>Palette per view</span><button id="b-per" type="button">Off</button></div>
-    <div class="row"><span>Heading font</span><button id="b-font" type="button">Anton</button></div>
-    <div class="row"><span>Triangle</span><button id="b-tri" type="button">Small</button></div>
-    <div class="row"><span>Cluster side</span><button id="b-mir" type="button">Right</button></div>
-    <div class="row"><span>Gradient map</span><button id="b-map" type="button">On</button></div>
-    <div class="row"><span>Frame rate</span><span id="fps">–</span></div>
+    <div class="r"><span>Heading font</span><button id="b-font" type="button">Big Shoulders</button></div>
+    <div class="r"><span>Palette</span><button id="b-pal" type="button">Riso</button></div>
+    <div class="r"><span>Base</span><button id="b-thm" type="button">Light</button></div>
+    <div class="r"><span>Drift</span><button id="b-drift" type="button">On</button></div>
+    <div class="r"><span>Gradient map</span><button id="b-map" type="button">On</button></div>
+    <div class="r"><span>Frame rate</span><span id="fps">–</span></div>
   </div>
   <button id="b-tune" type="button" aria-expanded="false">Tune</button>
 </div>
@@ -207,220 +243,187 @@ body.mirror .about .portrait-w{order:2}
 {
 /* ============ Settings: edit these ============ */
 
-// Gradient map palettes, darkest to lightest. Grey 0 maps to the first stop, grey 1 to the last.
+// Palettes: [base, depth 1, depth 2, depth 3, ink]. Base is the page colour; each overlapping cut
+// steps one colour along. Ink is the text colour (and depth 4, which layouts avoid).
 const PALETTES = {
-  Tidepool: ['#0b1d26', '#134e5e', '#2a9d8f', '#a8dadc', '#f1faee'],
-  Ember:    ['#140f12', '#4a1e2c', '#c8553d', '#f2a541', '#f8ecd4'],
-  Signal:   ['#101010', '#2f2f2f', '#ff5a1f', '#ffd23f', '#f3f0e8'],
-  Dusk:     ['#120f1f', '#3a2a5c', '#b04a6f', '#f08a5d', '#fde9d4'],
-  Mono:     ['#111111', '#3c3c3c', '#8a8a8a', '#cfcfcf', '#f5f5f2'],
+  Riso:    ['#f3efe6', '#f5c64f', '#ee6c4d', '#2f7c86', '#1b1a2e'],
+  Pool:    ['#f2f0ea', '#9cc7e8', '#f08a6c', '#3f5aa8', '#14161f'],
+  Orchard: ['#f4f1e9', '#c9d86b', '#f2a36b', '#8a5fa3', '#1a1d1a'],
 };
-// Used when "Palette per view" is on.
-const VIEW_PALETTE = { home: 'Tidepool', work: 'Signal', project: 'Ember', about: 'Dusk', contact: 'Tidepool' };
+const DARK_BASE = '#15161b';   // With Base: Dark, this becomes the page colour and the light base becomes the ink.
 
-// Heading fonts the panel cycles through.
+// Every cut is black at this opacity. One, two or three stacked cuts give greys the map snaps to depth 1, 2, 3.
+const CUT_ALPHA = 0.3;
+
+// Heading fonts. Leading comes from each font's measured cap height: GAP is the space between
+// stacked lines as a share of cap height.
 const FONTS = [
-  { name: 'Anton', family: "'Anton', Impact, 'Arial Narrow', sans-serif", weight: 400, stretch: '100%' },
-  { name: 'Big Shoulders', family: "'Big Shoulders Display', 'Arial Narrow', sans-serif", weight: 900, stretch: '100%' },
-  { name: 'Archivo XCond', family: "'Archivo', 'Arial Narrow', sans-serif", weight: 900, stretch: '62%' },
+  { name: 'Big Shoulders', family: "'Big Shoulders Display'", weight: 900, ls: '0' },
+  { name: 'League Gothic', family: "'League Gothic'", weight: 400, ls: '0.01em' },
+  { name: 'Six Caps', family: "'Six Caps'", weight: 400, ls: '0.03em' },
+  { name: 'Anton', family: "'Anton'", weight: 400, ls: '0' },
+  { name: 'Saira XCond', family: "'Saira Extra Condensed'", weight: 800, ls: '0' },
+  { name: 'Bebas Neue', family: "'Bebas Neue'", weight: 400, ls: '0.01em' },
 ];
+const GAP = 0.2;
 
-// The fixed semi-transparent black triangle, in fractions of the screen. d = landscape, p = portrait.
-// The panel cycles through these; the first is the default.
-const TRIANGLES = {
-  Small: { opacity: 0.42, d: [[1, 0.62], [1, 1], [0.8, 1]], p: [[1, 0.8], [1, 1], [0.64, 1]] },
-  Large: { opacity: 0.42, d: [[1, 0.42], [1, 1], [0.66, 1]], p: [[1, 0.66], [1, 1], [0.4, 1]] },
-  Off:   { opacity: 0, d: [[1, 1], [1, 1], [1, 1]], p: [[1, 1], [1, 1], [1, 1]] },
-};
+const MOTION = { duration: 1.2, ease: 'power3.inOut', stagger: 0.06, drift: 5 };
 
-const MOTION = { duration: 1.25, ease: 'power3.inOut', stagger: 0.035 };
-
-/* Layouts. 10 shapes, same order in every view (shape-01 to shape-10).
-   Free shape: [cx, cy, w, h, round, rot, grey, speed]
-     cx, cy = centre as a fraction of screen width / height; w, h = size as a fraction of the screen's short side;
-     round 0..1 (1 = pill or circle); rot in degrees; grey 0..1; speed = scroll speed (0 fixed, 1 moves with the page).
-   Anchored shape: { el, x, y, w, h, u, dx, dy, r, rot, g } sits on a page element. x, y, w, h are fractions of
-     that element's box (u:'w' or u:'h' sizes both sides from its width or height); it scrolls with the page.
-   { d: [...], p: [...] } gives a landscape and a portrait version. bg is the calm base grey.
-   70/30: each view keeps the detail in one cluster and leaves the rest of the screen empty. */
-const f = (d, p) => ({ d, p });
+/* Layouts: three cuts per view, each a four-point polygon. A cut sits on a page element (el), with
+   points as fractions of that element's box, so it frames the layout and scrolls with it. d is the
+   wide-screen shape and p the phone shape. OFF parks a cut just off the right edge. */
+const OFF = { vp: 1, d: [[1.15, -0.1], [1.4, -0.1], [1.4, 1.1], [1.15, 1.1]] };
 const LAYOUTS = {
-  home: { bg: 1, shapes: [
-    f([0.80, 0.66, 0.42, 0.42, 1, 0, 0.42, 0.30], [0.62, 0.74, 0.42, 0.42, 1, 0, 0.42, 0.30]),
-    f([0.655,0.72, 0.10, 0.40, 1, 0, 0.70, 0.45], [0.22, 0.76, 0.11, 0.40, 1, 0, 0.70, 0.45]),
-    f([0.91, 0.48, 0.17, 0.17, 0.04, 12, 0.22, 0.20], [0.86, 0.64, 0.19, 0.19, 0.04, 12, 0.22, 0.20]),
-    f([0.92, 0.86, 0.30, 0.10, 0.1, 0, 0.62, 0.55], [0.78, 0.86, 0.34, 0.10, 0.1, 0, 0.62, 0.55]),
-    f([0.71, 0.50, 0.06, 0.06, 1, 0, 0.12, 0.70], [0.34, 0.64, 0.07, 0.07, 1, 0, 0.12, 0.70]),
-    f([0.79, 0.94, 0.50, 0.025, 1, 0, 0.30, 0.15], [0.52, 0.90, 0.76, 0.025, 1, 0, 0.30, 0.15]),
-    f([0.965,0.68, 0.08, 0.08, 0.2, 30, 0.82, 0.60], [0.93, 0.74, 0.10, 0.10, 0.2, 30, 0.82, 0.60]),
-    f([0.86, 0.66, 0.05, 0.22, 0, 0, 0.10, 0.40], [0.46, 0.75, 0.05, 0.24, 0, 0, 0.10, 0.40]),
-    f([0.625,0.90, 0.04, 0.04, 1, 0, 0.40, 0.80], [0.12, 0.88, 0.04, 0.04, 1, 0, 0.40, 0.80]),
-    f([0.74, 0.41, 0.18, 0.03, 1, -12, 0.55, 0.50], [0.56, 0.61, 0.26, 0.03, 1, -12, 0.55, 0.50]),
-  ]},
-  work: { bg: 1, shapes: [
-    { el: '#t1', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.80 },
-    { el: '#t2', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.86 },
-    { el: '#t3', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.74 },
-    { el: '#t4', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.86 },
-    { el: '#t5', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.80 },
-    { el: '#t6', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.74 },
-    f([0.86, 0.18, 0.20, 0.20, 1, 0, 0.30, 0.6], [0.84, 0.12, 0.20, 0.20, 1, 0, 0.30, 0.6]),
-    f([0.76, 0.20, 0.04, 0.16, 1, 0, 0.60, 0.8], [0.62, 0.11, 0.04, 0.14, 1, 0, 0.60, 0.8]),
-    f([0.95, 0.27, 0.08, 0.08, 0.05, 18, 0.12, 0.7], [0.95, 0.18, 0.07, 0.07, 0.05, 18, 0.12, 0.7]),
-    f([0.80, 0.31, 0.18, 0.02, 1, 0, 0.45, 0.6], [0.70, 0.20, 0.24, 0.02, 1, 0, 0.45, 0.6]),
-  ]},
-  project: { bg: 1, shapes: [
-    { el: '#ph', x: .18, y: .58, w: .36, h: .56, g: 0.55 },
-    { el: '#ph', x: .46, y: .46, w: .62, h: .62, u: 'h', r: 1, g: 0.30 },
-    { el: '#ph', x: .62, y: .70, w: .22, h: .26, r: .1, rot: -6, g: 0.82 },
-    { el: '#ph', x: .83, y: .44, w: .09, h: .70, r: 1, g: 0.18 },
-    { el: '#ph', x: .93, y: .74, w: .22, h: .22, u: 'h', r: 1, g: 0.68 },
-    { el: '#ph', x: .36, y: .28, w: .12, h: .12, u: 'h', r: .1, rot: 20, g: 0.10 },
-    { el: '#ph', x: .50, y: .94, w: 1, h: .018, r: 1, g: 0.40 },
-    { el: '#ph', x: .72, y: .32, w: .1, h: .06, r: .3, g: 0.62 },
-    { el: '#ph', x: .07, y: .30, w: .1, h: .1, u: 'h', r: 1, g: 0.85 },
-    { el: '#ph', x: .97, y: .30, w: .04, h: .04, u: 'w', r: 1, g: 0.25 },
-  ]},
-  about: { bg: 1, shapes: [
-    { el: '#portrait', x: .50, y: .50, w: 1.32, h: 1.32, u: 'w', r: 1, g: 0.55 },
-    { el: '#portrait', x: .02, y: .06, w: .26, h: .26, u: 'w', r: .08, rot: 18, g: 0.18 },
-    { el: '#portrait', x: 1.04, y: .90, w: .20, h: .20, u: 'w', r: 1, g: 0.28 },
-    { el: '#portrait', x: .50, y: 1.12, w: 1.36, h: .04, u: 'w', r: 1, rot: -4, g: 0.40 },
-    { el: '#portrait', x: -.14, y: .62, w: .06, h: .62, u: 'w', r: 1, g: 0.80 },
-    { el: '#portrait', x: .92, y: -.06, w: .36, h: .10, u: 'w', r: .2, rot: 8, g: 0.68 },
-    { el: '#portrait', x: 1.16, y: .34, w: .08, h: .08, u: 'w', r: 1, g: 0.10 },
-    { el: '#portrait', x: -.06, y: 1.0, w: .14, h: .14, u: 'w', r: .1, rot: -14, g: 0.72 },
-    { el: '#portrait', x: .30, y: -.12, w: .05, h: .05, u: 'w', r: 1, g: 0.30 },
-    { el: '#portrait', x: 1.10, y: .62, w: .03, h: .28, u: 'w', g: 0.50 },
-  ]},
-  contact: { bg: 1, shapes: [
-    { el: '#band', x: .50, y: .5, w: 3, h: 14, u: 'w', g: 0.40, abs: 'h' },
-    f([0.84, 0.30, 0.20, 0.20, 1, 0, 0.25, 0.3], [0.80, 0.22, 0.28, 0.28, 1, 0, 0.25, 0.3]),
-    f([0.93, 0.24, 0.08, 0.08, 0.1, 18, 0.65, 0.4], [0.94, 0.15, 0.10, 0.10, 0.1, 18, 0.65, 0.4]),
-    f([1.40, 0.20, 0.30, 0.30, 1, 0, 0.5, 0], [1.50, 0.20, 0.30, 0.30, 1, 0, 0.5, 0]),
-    f([1.30, 0.70, 0.10, 0.40, 1, 0, 0.7, 0], [1.40, 0.70, 0.10, 0.40, 1, 0, 0.7, 0]),
-    f([1.50, 0.50, 0.20, 0.20, 0.1, 30, 0.2, 0], [1.60, 0.50, 0.20, 0.20, 0.1, 30, 0.2, 0]),
-    f([1.25, 0.90, 0.40, 0.04, 1, 0, 0.3, 0], [1.35, 0.90, 0.40, 0.04, 1, 0, 0.3, 0]),
-    f([0.74, 0.36, 0.14, 0.02, 1, 0, 0.55, 0.3], [0.60, 0.27, 0.20, 0.02, 1, 0, 0.55, 0.3]),
-    f([1.35, 0.35, 0.06, 0.06, 1, 0, 0.1, 0], [1.45, 0.35, 0.06, 0.06, 1, 0, 0.1, 0]),
-    f([1.45, 0.80, 0.12, 0.12, 0.05, 0, 0.85, 0], [1.55, 0.80, 0.12, 0.12, 0.05, 0, 0.85, 0]),
-  ]},
+  home: [
+    // Big panel behind the featured project, slanted left edge.
+    { el: '#hero', d: [[0.56, -0.3], [1.1, -0.3], [1.1, 0.94], [0.49, 0.94]], p: [[-0.1, 0.5], [1.1, 0.4], [1.1, 1.0], [-0.1, 1.0]] },
+    // Second panel at a lower angle; its overlap shades the base of the feature.
+    { el: '#hero', d: [[0.62, 0.62], [1.1, 0.44], [1.1, 0.94], [0.58, 0.94]], p: [[0.3, 1.0], [1.1, 0.56], [1.1, 1.0], [0.3, 1.0]] },
+    // Narrow steep strip crossing both, near the right edge.
+    { el: '#hero', d: [[0.9, -0.3], [0.96, -0.3], [0.93, 0.94], [0.87, 0.94]], p: [[0.88, 0.36], [0.95, 0.36], [0.95, 1.0], [0.88, 1.0]] },
+  ],
+  work: [
+    // Title band with a slanted lower edge.
+    { el: '#work-head', d: [[-0.1, -0.5], [1.1, -0.5], [1.1, 0.78], [-0.1, 1.0]], p: [[-0.1, -0.5], [1.1, -0.5], [1.1, 0.86], [-0.1, 1.0]] },
+    // Steep panel on the right that shades the band's corner.
+    { el: '#work-head', d: [[0.7, -0.5], [1.1, -0.5], [1.1, 0.78], [0.82, 0.83]], p: [[0.66, -0.5], [1.1, -0.5], [1.1, 0.86], [0.8, 0.88]] },
+    OFF,
+  ],
+  project: [
+    { el: '#proj-head', d: [[-0.1, -0.5], [1.1, -0.5], [1.1, 0.9], [-0.1, 1.0]], p: [[-0.1, -0.5], [1.1, -0.5], [1.1, 0.92], [-0.1, 1.0]] },
+    // Strip down the left that backs the details column.
+    { el: '#case', d: [[-0.1, -0.02], [0.245, -0.02], [0.2, 0.5], [-0.1, 0.5]], p: [[-0.1, -0.02], [0.03, -0.02], [0.03, 0.3], [-0.1, 0.3]] },
+    // Corner wedge in the head band.
+    { el: '#proj-head', d: [[0.66, -0.5], [1.1, -0.5], [1.1, 0.9], [0.8, 0.92]], p: [[0.62, -0.5], [1.1, -0.5], [1.1, 0.5], [0.9, 0.5]] },
+  ],
+  about: [
+    // Left half panel behind the portrait.
+    { el: '#about', d: [[-0.1, -0.2], [0.44, -0.2], [0.38, 1.2], [-0.1, 1.2]], p: [[-0.1, -0.2], [1.1, -0.2], [1.1, 0.33], [-0.1, 0.43]] },
+    // Band through the middle at another angle; shades the panel behind the portrait.
+    { el: '#about', d: [[-0.1, 0.36], [0.47, 0.22], [0.47, 0.72], [-0.1, 0.86]], p: [[-0.1, 0.1], [0.72, 0.18], [0.72, 0.36], [-0.1, 0.46]] },
+    OFF,
+  ],
+  contact: [
+    // Wide cut across the lower part of the page.
+    { el: '#contact', d: [[-0.1, 0.72], [1.1, 0.54], [1.1, 1.4], [-0.1, 1.4]], p: [[-0.1, 0.8], [1.1, 0.7], [1.1, 1.4], [-0.1, 1.4]] },
+    // Crossing panel from the right; its overlap shades the bottom corner.
+    { el: '#contact', d: [[0.62, 1.4], [0.8, 0.3], [1.1, 0.3], [1.1, 1.4]], p: [[0.56, 1.4], [0.78, 0.6], [1.1, 0.6], [1.1, 1.4]] },
+    OFF,
+  ],
 };
 
-// Placeholder projects.
 const PROJECTS = [
-  ['Project one', 'Interactive installation'], ['Project two', 'Interface design'], ['Project three', 'Game design'],
-  ['Project four', 'Motion and VFX'], ['Project five', 'Web experience'], ['Project six', 'Graphic design'],
+  ['Project one', 'Interactive installation', '2026'], ['Project two', 'Interface design', '2025'],
+  ['Project three', 'Game design', '2024'], ['Project four', 'Motion and VFX', '2023'],
+  ['Project five', 'Web experience', '2022'], ['Project six', 'Graphic design', '2021'],
 ];
 
 /* ============ Engine ============ */
-const NS = 'http://www.w3.org/2000/svg';
-const $ = s => document.querySelector(s);
-const svg = $('#stage'), layer = $('#layer'), bgEl = $('#bg'), tri = $('#tri'), host = $('#shapes');
+const NS = 'http://www.w3.org/2000/svg', $ = s => document.querySelector(s);
+const svg = $('#stage'), layer = $('#layer'), bgEl = $('#bg'), host = $('#cuts');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G = window.gsap;
-let W = 1, H = 1, dirty = true, view = null, busy = 0;
+let W = 1, H = 1, view = null, busy = 0;
+let palName = 'Riso', dark = false, mapOn = true, fontIx = 0, drift = !reduced;
 
-// Build work tiles from the placeholder list.
-$('#grid').innerHTML = PROJECTS.map((p, i) =>
-  `<a class="tile" id="t${i + 1}" href="#project-${i + 1}"><div class="img">Image</div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></a>`).join('');
+$('#home-rows').innerHTML = PROJECTS.slice(0, 4).map((p, i) =>
+  `<li><a href="#project-${i + 1}"><span class="n">0${i + 1}</span><span class="t">${p[0]}</span><span class="c">${p[1]}</span><span class="y">${p[2]}</span></a></li>`).join('');
+$('#cards').innerHTML = PROJECTS.map((p, i) =>
+  `<a class="card" href="#project-${i + 1}"><div class="img">Image</div><div class="cap"><b>${p[0]}</b><span>${p[1]} · ${p[2]}</span></div></a>`).join('');
 
-// Shapes: each is a <g> (position + rotation) holding a <rect>.
-const S = [], els = [];
-for (let i = 0; i < 10; i++) {
-  const g = document.createElementNS(NS, 'g'), r = document.createElementNS(NS, 'rect');
-  g.id = 'shape-' + String(i + 1).padStart(2, '0');
-  g.appendChild(r); host.appendChild(g);
-  els.push({ g, r });
-  S.push({ x: 0, y: 0, w: 0, h: 0, r: 0, rot: 0, g: 0.5, sp: 0.4 });
+const N = 3, S = [], els = [];
+for (let i = 0; i < N; i++) {
+  const el = document.createElementNS(NS, 'polygon');
+  el.setAttribute('fill', '#000'); el.setAttribute('fill-opacity', CUT_ALPHA);
+  host.appendChild(el); els.push(el);
+  S.push({ x0: 0, y0: 0, x1: 0, y1: 0, x2: 0, y2: 0, x3: 0, y3: 0, sp: 0 });
 }
-const base = { bg: 0.95 };
-
-const portrait = () => W / H < 1;
-let mirror = false, triName = 'Small';
+const phone = () => W < 761;
 
 function target(v) {
-  const L = LAYOUTS[v], ph = portrait(), m = Math.min(W, H), sy = scrollY;
-  return L.shapes.map(e => {
-    if (e.d) e = ph && e.p ? e.p : e.d;
-    if (Array.isArray(e)) {
-      let [cx, cy, w, h, r, rot, g, sp = 0.4] = e;
-      if (mirror) { cx = 1 - cx; rot = -rot; }
-      return { x: cx * W, y: cy * H, w: w * m, h: h * m, r, rot, g, sp };
-    }
-    const el = document.querySelector(e.el);
-    if (!el) return null;
+  const sy = scrollY;
+  return LAYOUTS[v].map(c => {
+    const pts = (phone() && c.p) ? c.p : c.d, o = {};
+    if (c.vp) { pts.forEach(([x, y], k) => { o['x' + k] = x * W; o['y' + k] = y * H; }); o.sp = 0; return o; }
+    const el = document.querySelector(c.el); if (!el) return null;
     const b = el.getBoundingClientRect();
-    const uw = e.u === 'h' ? b.height : b.width, uh = e.u === 'w' ? b.width : b.height;
-    let w = e.w * uw, h = e.abs === 'h' ? e.h * (ph ? 1.4 : 1) : e.h * uh;
-    return { x: b.left + e.x * b.width + (e.dx || 0), y: b.top + sy + e.y * b.height + (e.dy || 0),
-      w, h, r: e.r || 0, rot: e.rot || 0, g: e.g, sp: 1 };
+    pts.forEach(([x, y], k) => { o['x' + k] = b.left + x * b.width; o['y' + k] = b.top + sy + y * b.height; });
+    o.sp = 1; return o;
   });
 }
-
-function render() {
-  const s = scrollY;
-  for (let i = 0; i < 10; i++) {
-    const o = S[i], e = els[i], w = Math.max(0, o.w), h = Math.max(0, o.h);
-    e.g.setAttribute('transform', `translate(${o.x.toFixed(1)} ${(o.y - s * o.sp).toFixed(1)}) rotate(${o.rot.toFixed(2)})`);
-    e.r.setAttribute('x', (-w / 2).toFixed(1)); e.r.setAttribute('y', (-h / 2).toFixed(1));
-    e.r.setAttribute('width', w.toFixed(1)); e.r.setAttribute('height', h.toFixed(1));
-    const rx = (Math.min(Math.max(o.r, 0), 1) * Math.min(w, h) / 2).toFixed(1);
-    e.r.setAttribute('rx', rx); e.r.setAttribute('ry', rx);
-    const c = Math.round(Math.min(Math.max(o.g, 0), 1) * 255);
-    e.r.setAttribute('fill', `rgb(${c},${c},${c})`);
+const t0 = performance.now();
+function render(t) {
+  const s = scrollY, a = drift ? MOTION.drift : 0, tt = (t - t0) / 1000;
+  for (let i = 0; i < N; i++) {
+    const o = S[i]; let str = '';
+    for (let k = 0; k < 4; k++) {
+      const dx = a * Math.sin(tt * 0.35 + i * 1.7 + k * 2.1), dy = a * Math.cos(tt * 0.28 + i * 2.3 + k * 1.3);
+      str += (o['x' + k] + dx).toFixed(1) + ',' + (o['y' + k] - s * o.sp + dy).toFixed(1) + ' ';
+    }
+    els[i].setAttribute('points', str);
   }
-  const c = Math.round(base.bg * 255);
-  bgEl.setAttribute('fill', `rgb(${c},${c},${c})`);
-  dirty = false;
 }
-
-function moveTo(t, dur, stagger) {
-  if (G) { G.killTweensOf(S); G.killTweensOf(base); }
+function moveTo(t, dur) {
+  if (G) G.killTweensOf(S);
   t.forEach((o, i) => {
     if (!o) return;
-    if (!G || !dur) { Object.assign(S[i], o); return; }
-    G.to(S[i], { ...o, duration: dur, ease: MOTION.ease, delay: i * stagger, onUpdate: () => { dirty = true; } });
+    if (!G || !dur) Object.assign(S[i], o);
+    else G.to(S[i], { ...o, duration: dur, ease: MOTION.ease, delay: i * MOTION.stagger });
   });
-  const bg = LAYOUTS[view].bg;
-  if (!G || !dur) base.bg = bg; else G.to(base, { bg, duration: dur, ease: MOTION.ease, onUpdate: () => { dirty = true; } });
-  dirty = true;
 }
-
 function sizeStage() {
   W = svg.clientWidth || innerWidth; H = svg.clientHeight || innerHeight;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   bgEl.setAttribute('width', W); bgEl.setAttribute('height', H);
-  const T = TRIANGLES[triName];
-  const pts = (portrait() ? T.p : T.d).map(([x, y]) => [(mirror ? 1 - x : x) * W, y * H]);
-  tri.setAttribute('points', pts.map(p => p.join(',')).join(' '));
-  tri.setAttribute('fill-opacity', T.opacity);
-  dirty = true;
 }
 
-/* Palette */
+/* Palette: a stepped table so each overlap depth maps to exactly one colour. */
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const toHex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
-let cur = PALETTES.Tidepool.map(hex), palName = 'Tidepool', perView = false, mapOn = true, fontIx = 0;
+const levels = [0, 1, 2, 3, 4].map(k => Math.pow(1 - CUT_ALPHA, k));
+function colours(name, isDark) {
+  const c = PALETTES[name].slice();
+  if (isDark) { c[4] = c[0]; c[0] = DARK_BASE; }
+  return c.map(hex);
+}
+let cur = colours(palName, dark);
 function applyPal() {
-  ['#fr', '#fg', '#fb'].forEach((id, ch) => $(id).setAttribute('tableValues', cur.map(c => (c[ch] / 255).toFixed(4)).join(' ')));
+  const NT = 256, ch = [[], [], []];
+  for (let i = 0; i < NT; i++) {
+    const x = (i + 0.5) / NT; let k = 0, best = 9;
+    levels.forEach((g, j) => { const d = Math.abs(x - g); if (d < best) { best = d; k = j; } });
+    for (let c = 0; c < 3; c++) ch[c].push((cur[k][c] / 255).toFixed(3));
+  }
+  ['#fr', '#fg', '#fb'].forEach((id, c) => $(id).setAttribute('tableValues', ch[c].join(' ')));
   const r = document.documentElement.style;
-  r.setProperty('--ink', toHex(cur[0])); r.setProperty('--paper', toHex(cur[cur.length - 1])); r.setProperty('--mid', toHex(cur[2]));
+  r.setProperty('--ink', toHex(cur[4])); r.setProperty('--paper', toHex(cur[0]));
+  r.colorScheme = dark ? 'dark' : 'light';
   $('#sw').innerHTML = cur.map(c => `<i style="background:${toHex(c)}"></i>`).join('');
 }
-function setPal(name, dur) {
-  const to = PALETTES[name].map(hex), from = cur.map(c => c.slice());
+function setPal(dur) {
+  const to = colours(palName, dark), from = cur.map(c => c.slice());
   if (!G || !dur) { cur = to; applyPal(); return; }
   const p = { t: 0 };
-  G.to(p, { t: 1, duration: dur, ease: 'power2.inOut', onUpdate: () => {
-    cur = from.map((c, i) => c.map((v, k) => v + (to[i][k] - v) * p.t)); applyPal();
-  } });
+  G.to(p, { t: 1, duration: dur, ease: 'power2.inOut', onUpdate: () => { cur = from.map((c, i) => c.map((v, k) => v + (to[i][k] - v) * p.t)); applyPal(); } });
+}
+
+/* Fonts: leading from measured cap height */
+function capRatio(family, weight) {
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = `${weight} 200px ${family}`;
+  const m = c.measureText('H');
+  return (m.actualBoundingBoxAscent || 140) / 200;
+}
+function applyFont() {
+  const F = FONTS[fontIx], r = document.documentElement.style;
+  r.setProperty('--h1-font', `${F.family}, 'Arial Narrow', sans-serif`);
+  r.setProperty('--h1-weight', F.weight); r.setProperty('--h1-ls', F.ls);
+  r.setProperty('--h1-lh', (capRatio(F.family, F.weight) * (1 + GAP)).toFixed(3));
 }
 
 /* Views */
 function parse() {
-  const h = location.hash.slice(1);
-  const m = /^project-([1-6])$/.exec(h);
+  const h = location.hash.slice(1), m = /^project-([1-6])$/.exec(h);
   if (m) return ['project', +m[1]];
   return [['work', 'about', 'contact'].includes(h) ? h : 'home', 0];
 }
@@ -435,82 +438,54 @@ async function go() {
     const p = PROJECTS[n - 1];
     $('#p-title').textContent = p[0]; $('#p-kicker').textContent = 'Case study · ' + p[1];
     $('#p-next').href = '#project-' + (n % 6 + 1);
-    document.title = p[0] + ' · prototype';
-  } else document.title = 'Gradient map portfolio prototype';
+  }
   document.querySelectorAll('.links a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   nu.classList.add('on');
   scrollTo(0, 0);
   await new Promise(r => requestAnimationFrame(r));
-  if (perView) setPal(VIEW_PALETTE[v], reduced ? 0 : 1.2);
-  moveTo(target(v), reduced ? 0 : MOTION.duration, MOTION.stagger);
-  setTimeout(() => nu.classList.add('show'), reduced ? 0 : 380);
+  moveTo(target(v), reduced ? 0 : MOTION.duration);
+  setTimeout(() => nu.classList.add('show'), reduced ? 0 : 360);
 }
-
-function relayout(d = 0.35) { if (view) moveTo(target(view), reduced ? 0 : d, 0); }
+const relayout = d => { if (view) moveTo(target(view), reduced ? 0 : d); };
 
 /* Panel */
-const btn = id => $(id);
-btn('#b-tune').onclick = () => { const o = $('#tune').classList.toggle('open'); btn('#b-tune').setAttribute('aria-expanded', o); btn('#b-tune').textContent = o ? 'Close' : 'Tune'; };
-btn('#b-pal').onclick = () => {
-  const names = Object.keys(PALETTES); palName = names[(names.indexOf(palName) + 1) % names.length];
-  perView = false; syncUI(); setPal(palName, reduced ? 0 : 0.8);
-};
-btn('#b-per').onclick = () => { perView = !perView; syncUI(); setPal(perView ? VIEW_PALETTE[view] : palName, reduced ? 0 : 0.8); };
-btn('#b-map').onclick = () => { mapOn = !mapOn; mapOn ? layer.setAttribute('filter', 'url(#gmap)') : layer.removeAttribute('filter'); syncUI(); };
-btn('#b-tri').onclick = () => { const k = Object.keys(TRIANGLES); triName = k[(k.indexOf(triName) + 1) % k.length]; sizeStage(); syncUI(); };
-btn('#b-font').onclick = () => { fontIx = (fontIx + 1) % FONTS.length; applyFont(); syncUI(); setTimeout(() => relayout(0.4), 120); };
-btn('#b-mir').onclick = () => { mirror = !mirror; document.body.classList.toggle('mirror', mirror); sizeStage(); syncUI(); requestAnimationFrame(() => relayout(1)); };
-function applyFont() {
-  const F = FONTS[fontIx], r = document.documentElement.style;
-  r.setProperty('--h1-font', F.family); r.setProperty('--h1-weight', F.weight); r.setProperty('--h1-stretch', F.stretch);
-}
-function syncUI() {
-  btn('#b-pal').textContent = perView ? 'Per view' : palName;
-  btn('#b-per').textContent = perView ? 'On' : 'Off';
-  btn('#b-map').textContent = mapOn ? 'On' : 'Off (raw greys)';
-  btn('#b-font').textContent = FONTS[fontIx].name;
-  btn('#b-mir').textContent = mirror ? 'Left' : 'Right';
-  btn('#b-tri').textContent = triName;
+const B = id => $(id);
+B('#b-tune').onclick = () => { const o = $('#tune').classList.toggle('open'); B('#b-tune').setAttribute('aria-expanded', o); B('#b-tune').textContent = o ? 'Close' : 'Tune'; };
+B('#b-font').onclick = () => { fontIx = (fontIx + 1) % FONTS.length; applyFont(); sync(); setTimeout(() => relayout(0.4), 150); };
+B('#b-pal').onclick = () => { const k = Object.keys(PALETTES); palName = k[(k.indexOf(palName) + 1) % k.length]; sync(); setPal(reduced ? 0 : 0.7); };
+B('#b-thm').onclick = () => { dark = !dark; sync(); setPal(reduced ? 0 : 0.7); };
+B('#b-drift').onclick = () => { drift = !drift; sync(); };
+B('#b-map').onclick = () => { mapOn = !mapOn; mapOn ? layer.setAttribute('filter', 'url(#gmap)') : layer.removeAttribute('filter'); sync(); };
+function sync() {
+  B('#b-font').textContent = FONTS[fontIx].name; B('#b-pal').textContent = palName;
+  B('#b-thm').textContent = dark ? 'Dark' : 'Light'; B('#b-drift').textContent = drift ? 'On' : 'Off';
+  B('#b-map').textContent = mapOn ? 'On' : 'Off (raw greys)';
 }
 
-/* Loop: render when something changed, count frames for the FPS readout */
+/* Loop */
 let frames = 0, last = performance.now();
 function loop(t) {
-  if (dirty) render();
-  frames++;
+  render(t); frames++;
   if (t - last > 500) { $('#fps').textContent = Math.round(frames * 1000 / (t - last)) + ' fps'; frames = 0; last = t; }
   requestAnimationFrame(loop);
 }
-addEventListener('scroll', () => { dirty = true; }, { passive: true });
-
-const ro = new ResizeObserver(() => {
-  const w = svg.clientWidth, h = svg.clientHeight;
-  if (w === W && h === H) return;
-  sizeStage(); relayout(0.3);
-});
+const ro = new ResizeObserver(() => { const w = svg.clientWidth, h = svg.clientHeight; if (w === W && h === H) return; sizeStage(); relayout(0.3); });
 
 function boot(d) {
-  if (d && PALETTES[d.pal]) palName = d.pal;
-  perView = !!(d && d.per); mapOn = !(d && d.map === false); fontIx = (d && d.font) | 0; mirror = !!(d && d.mir);
-  if (fontIx >= FONTS.length) fontIx = 0;
-  if (d && TRIANGLES[d.tri]) triName = d.tri;
-  document.body.classList.toggle('mirror', mirror);
-  if (!mapOn) layer.removeAttribute('filter');
-  applyFont(); syncUI();
-  sizeStage();
-  const [v] = parse();
-  cur = PALETTES[perView ? VIEW_PALETTE[v] : palName].map(hex); applyPal();
-  // Start from a gathered pile in the cluster corner, then fly into the first layout.
-  S.forEach((o, i) => Object.assign(o, { x: W * (mirror ? 0.1 : 0.9), y: H * 0.9, w: 0, h: 0, r: 1, rot: 0, g: 0.5, sp: 0 }));
+  d = d || {};
+  if (PALETTES[d.pal]) palName = d.pal;
+  dark = !!d.dark; fontIx = (d.font | 0) % FONTS.length; if (d.drift === false) drift = false;
+  if (d.map === false) { mapOn = false; layer.removeAttribute('filter'); }
+  cur = colours(palName, dark); applyPal(); applyFont(); sync(); sizeStage();
+  S.forEach(o => OFF.d.forEach(([x, y], k) => { o['x' + k] = x * W; o['y' + k] = y * H; }));
   ro.observe(svg);
   addEventListener('hashchange', go);
-  if (document.fonts) document.fonts.ready.then(() => relayout(0.4));
-  go();
-  requestAnimationFrame(loop);
+  if (document.fonts) document.fonts.ready.then(() => { applyFont(); relayout(0.4); });
+  go(); requestAnimationFrame(loop);
 }
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({ pal: palName, per: perView, map: mapOn, font: fontIx, mir: mirror, tri: triName }));
-if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
+if (hot && hot.snapshot) hot.snapshot(() => ({ pal: palName, dark, map: mapOn, font: fontIx, drift }));
+if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
 }
 </script>
 </body>

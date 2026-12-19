@@ -36,7 +36,7 @@ const frames = PHONES.filter((p, i) => only == null || String(i) === only).map((
 });
 bar.innerHTML = VIEWS.map(v => `<button data-v="${v}">${v}</button>`).join('') +
   ' <button data-s="400">scroll 400</button><button data-s="0">top</button>' +
-  ' <button data-t="b-pal">palette</button><button data-t="b-font">font</button><button data-t="b-tri">triangle</button><button data-t="b-mir">side</button><button data-t="b-map">map</button>';
+  ' <button data-t="b-font">font</button><button data-t="b-pal">palette</button><button data-t="b-thm">light/dark</button><button data-t="b-drift">drift</button><button data-t="b-map">map</button>';
 bar.onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   frames.forEach(fr => {
