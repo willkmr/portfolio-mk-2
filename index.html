@@ -121,6 +121,10 @@ main{position:relative;z-index:1}
   .rows .c{display:none}
   .phead{padding:112px 0 40px}
   .phead h1{font-size:22vw}
+  .phead .row{flex-direction:column;align-items:flex-start;gap:8px}
+  .phead .count{padding-bottom:0}
+  .card .cap{flex-direction:column;gap:4px}
+  .card .cap span{text-align:left}
   .cards{grid-template-columns:minmax(0,1fr);gap:40px;padding-top:40px}
   #case .wrap{grid-template-columns:minmax(0,1fr)}
   .meta,.body{grid-column:1/-1}
@@ -276,9 +280,9 @@ const OFF = { vp: 1, d: [[1.15, -0.1], [1.4, -0.1], [1.4, 1.1], [1.15, 1.1]] };
 const LAYOUTS = {
   home: [
     // Panel behind the featured project, running off the top and right edges; the image breaks out below it.
-    { el: '#feature', d: [[-0.3, -3], [1.7, -3], [1.7, 0.6], [-0.38, 0.74]], p: [[-0.5, -0.3], [1.4, -0.42], [1.4, 0.62], [-0.5, 0.78]] },
+    { el: '#feature', d: [[-0.3, -3], [1.7, -3], [1.7, 0.6], [-0.38, 0.74]], p: [[-0.5, -0.06], [1.4, -0.2], [1.4, 0.62], [-0.5, 0.78]] },
     // Corner panel at another angle; its overlap shades the top right.
-    { el: '#feature', d: [[0.62, -3], [1.7, -3], [1.7, 0.08], [0.98, 0.3]], p: [[0.5, -0.6], [1.4, -0.6], [1.4, 0.1], [0.8, 0.25]] },
+    { el: '#feature', d: [[0.62, -3], [1.7, -3], [1.7, 0.08], [0.98, 0.3]], p: [[0.62, -0.3], [1.4, -0.3], [1.4, 0.06], [0.86, 0.16]] },
     OFF,
   ],
   work: [
@@ -291,14 +295,14 @@ const LAYOUTS = {
   project: [
     { el: '#proj-head', d: [[-0.1, -0.5], [1.1, -0.5], [1.1, 0.9], [-0.1, 1.0]], p: [[-0.1, -0.5], [1.1, -0.5], [1.1, 0.92], [-0.1, 1.0]] },
     // Column down the left, from the top through the head band, that backs the details column.
-    { el: '#case', d: [[-0.1, -3], [0.3, -3], [0.275, 0.45], [-0.1, 0.45]], p: [[-0.1, -3], [0.06, -3], [0.06, 0.25], [-0.1, 0.25]] },
+    { el: '#case', d: [[-0.1, -3], [0.3, -3], [0.275, 0.45], [-0.1, 0.45]], p: [[-0.3, -3], [-0.2, -3], [-0.2, 0.25], [-0.3, 0.25]] },
     OFF,
   ],
   about: [
     // Left half panel behind the portrait.
-    { el: '#about', d: [[-0.1, -0.2], [0.44, -0.2], [0.38, 1.2], [-0.1, 1.2]], p: [[-0.1, -0.2], [1.1, -0.2], [1.1, 0.33], [-0.1, 0.43]] },
+    { el: '#about', d: [[-0.1, -0.2], [0.44, -0.2], [0.38, 1.2], [-0.1, 1.2]], p: [[-0.1, -0.2], [1.1, -0.2], [1.1, 0.26], [-0.1, 0.34]] },
     // Band through the middle at another angle; shades the panel behind the portrait.
-    { el: '#about', d: [[-0.1, 0.36], [0.405, 0.24], [0.385, 0.7], [-0.1, 0.86]], p: [[-0.1, 0.1], [0.72, 0.18], [0.72, 0.36], [-0.1, 0.46]] },
+    { el: '#about', d: [[-0.1, 0.36], [0.405, 0.24], [0.385, 0.7], [-0.1, 0.86]], p: [[-0.1, 0.12], [0.5, 0.15], [0.5, 0.29], [-0.1, 0.32]] },
     OFF,
   ],
   contact: [
