@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gradient map portfolio prototype</title>
+<meta name="claude:search" content="A working prototype of a minimalist portfolio website. Grey shapes sit in one fixed layer under a semi-transparent triangle and are recolored by a gradient map; moving between Home, Work, a project page, About and Contact tweens every shape into a new clustered layout. A small tuning panel switches palettes, heading fonts and layout mirroring, turns the gradient map off and shows the frame rate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,400..900&family=Big+Shoulders+Display:wght@900&display=swap" rel="stylesheet">
+<style>
+/* Heading font: the tuning panel swaps these three vars. */
+:root{color-scheme:light;--ink:#0b1d26;--paper:#f1faee;--mid:#2a9d8f;
+  --h1-font:'Anton',Impact,'Arial Narrow',sans-serif;--h1-weight:400;--h1-stretch:100%}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;display:block;z-index:0;pointer-events:none}
+a{color:inherit}
+h1,.h1{font-family:var(--h1-font);font-weight:var(--h1-weight);font-stretch:var(--h1-stretch);text-transform:uppercase;line-height:.88;letter-spacing:0;margin:0}
+h2{font-size:13px;font-weight:600;margin:0 0 6px;opacity:.7}
+p{margin:0 0 1em;max-width:62ch}
+
+/* Nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:10px clamp(14px,3vw,36px);pointer-events:none}
+.nav a{pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-weight:600}
+.nav .brand{font-family:var(--h1-font);font-weight:var(--h1-weight);font-stretch:var(--h1-stretch);text-transform:uppercase;font-size:22px;letter-spacing:.01em;padding-left:0}
+.nav .links a[aria-current=page]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+
+main{position:relative;z-index:1}
+.view{display:none;opacity:0;transition:opacity .35s ease}
+.view.on{display:block}.view.show{opacity:1}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,36px)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:600;margin:0 8px 8px 0}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.note{font-size:13px;opacity:.65}
+
+/* Home */
+.home{min-height:100lvh;display:flex;align-items:flex-end;padding-bottom:clamp(28px,6vh,72px)}
+.home .wrap{width:100%;display:flex}
+.home .who{max-width:min(46vw,620px)}
+.home h1{font-size:clamp(64px,10.5vw,176px)}
+.home .lede{font-size:clamp(17px,1.5vw,20px);margin:16px 0 20px}
+.after{height:60vh;display:flex;align-items:center}
+body.mirror .home .wrap{justify-content:flex-end;text-align:right}
+body.mirror .home .who p{margin-left:auto}
+
+/* Page heads */
+.head{padding-top:clamp(96px,16vh,150px);padding-bottom:36px}
+.head h1{font-size:clamp(52px,8vw,124px)}
+.head p{margin-top:14px}
+
+/* Work grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(28px,4vw,48px);padding-bottom:120px}
+.tile{display:block;text-decoration:none;background:var(--paper);position:relative}
+.tile:focus-visible,.btn:focus-visible,.nav a:focus-visible,.tune button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.img{aspect-ratio:4/3;background:repeating-linear-gradient(135deg,#d4d4d4 0 12px,#c6c6c6 12px 24px);display:flex;align-items:flex-end;padding:8px 10px;font-size:12px;color:#555}
+.cap{padding:12px 2px 4px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.cap b{font-family:var(--h1-font);font-weight:var(--h1-weight);font-stretch:var(--h1-stretch);text-transform:uppercase;font-size:24px;line-height:1}
+.cap span{font-size:13px;opacity:.7;text-align:right}
+
+/* Project */
+.band{height:42vh;height:42lvh;margin-top:64px}
+.article{max-width:760px;padding-bottom:120px}
+.article h1{font-size:clamp(48px,7vw,108px);margin-bottom:18px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border-top:2px solid var(--ink);padding-top:12px;margin:24px 0 36px;font-size:14px}
+.facts b{display:block;font-size:12px;opacity:.6;font-weight:600}
+.article .img{margin:0 0 32px}
+.article section{margin-bottom:28px}
+.article h3{font-family:var(--h1-font);font-weight:var(--h1-weight);font-stretch:var(--h1-stretch);text-transform:uppercase;font-size:30px;line-height:1;margin:0 0 10px}
+.next{display:flex;justify-content:space-between;border-top:2px solid var(--ink);padding-top:14px;font-weight:600}
+.next a{min-height:44px;display:inline-flex;align-items:center}
+
+/* About */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center;min-height:100lvh;padding-top:96px;padding-bottom:80px}
+.portrait-w{display:flex;justify-content:center;padding:clamp(40px,6vw,80px)}
+#portrait{width:min(100%,340px);aspect-ratio:4/5;position:relative}
+.about h1{font-size:clamp(52px,7.5vw,116px);margin-bottom:18px}
+body.mirror .about .portrait-w{order:2}
+
+/* Contact */
+.contact{min-height:100lvh;display:flex;flex-direction:column;justify-content:center;padding-top:80px;padding-bottom:80px}
+.contact h1{font-size:clamp(56px,10vw,160px)}
+.contact ul{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:6px 26px;font-weight:600;font-size:18px}
+.contact li a{min-height:44px;display:inline-flex;align-items:center}
+#band{height:1px}
+
+/* Tuning panel */
+.tune{position:fixed;right:12px;bottom:12px;z-index:4;font-size:13px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.tune button{font:600 13px Archivo,system-ui,sans-serif;min-height:44px;padding:0 14px;border:0;background:var(--ink);color:var(--paper);cursor:pointer}
+.tune .card{background:var(--paper);color:var(--ink);box-shadow:0 0 0 2px var(--ink);padding:12px;width:min(290px,calc(100vw - 24px));display:none}
+.tune.open .card{display:block}
+.tune .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.tune .row button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);min-width:132px;text-align:center}
+.sw{display:flex;height:16px;margin:2px 0 10px}.sw i{flex:1}
+#fps{font-variant-numeric:tabular-nums;font-weight:600}
+
+@media (max-width:700px){
+  .home{align-items:flex-start;padding-top:15vh}
+  .home .who{max-width:100%}
+  .about{grid-template-columns:minmax(0,1fr);padding-top:90px;min-height:0}
+  .portrait-w{padding:56px 48px 40px}
+  .facts{grid-template-columns:minmax(0,1fr)}
+  .band{height:34vh;height:34lvh}
+  body.mirror .about .portrait-w{order:0}
+}
+@media (prefers-reduced-motion:reduce){.view{transition:none}}
+</style>
+</head>
+<body>
+<svg id="stage" aria-hidden="true">
+  <defs>
+    <!-- The gradient map "adjustment layer": greyscale, then a lookup table per channel. -->
+    <filter id="gmap" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">
+      <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/>
+      <feComponentTransfer>
+        <feFuncR id="fr" type="table" tableValues="0 1"/>
+        <feFuncG id="fg" type="table" tableValues="0 1"/>
+        <feFuncB id="fb" type="table" tableValues="0 1"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+  <g id="layer" filter="url(#gmap)">
+    <rect id="bg" x="0" y="0" width="100" height="100"/>
+    <g id="shapes"></g>
+    <polygon id="tri" fill="#000"/>
+  </g>
+</svg>
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="#home">Will Kommor</a>
+  <span class="links"><a href="#work" data-v="work">Work</a><a href="#about" data-v="about">About</a><a href="#contact" data-v="contact">Contact</a></span>
+</nav>
+
+<main>
+  <section class="view" id="v-home" aria-label="Home">
+    <div class="home"><div class="wrap"><div class="who">
+      <h1>Will<br>Kommor</h1>
+      <p class="lede">Digital artist and systems designer for immersive spaces.</p>
+      <p><a class="btn" href="#work">See the work</a><a class="btn ghost" href="#about">About</a></p>
+      <p class="note">Prototype: all copy and images are placeholders.</p>
+    </div></div></div>
+    <div class="after"><div class="wrap"><p class="note">Scroll: each shape drifts at its own speed under the fixed triangle.</p></div></div>
+  </section>
+
+  <section class="view" id="v-work" aria-label="Work">
+    <div class="wrap head"><h1>Work</h1><p>Six placeholder projects. Each tile is framed by one of the shared shapes.</p></div>
+    <div class="wrap grid" id="grid"></div>
+  </section>
+
+  <section class="view" id="v-project" aria-label="Project">
+    <div class="band" id="ph"></div>
+    <article class="wrap article">
+      <h2 id="p-kicker">Case study</h2>
+      <h1 id="p-title">Project one</h1>
+      <p id="p-sum">One-sentence summary of the project: what it is, who it was for, and what it let people do.</p>
+      <div class="facts"><div><b>Role</b>Design and development</div><div><b>Platform</b>Touchscreen, web</div><div><b>Year</b>2026</div></div>
+      <div class="img">Hero image</div>
+      <section><h3>The problem</h3><p>Placeholder copy. Describe the situation and the constraint that shaped everything else, in two or three sentences a hiring manager can scan.</p></section>
+      <section><h3>Interface decisions</h3><p>Placeholder copy. Walk through the two or three choices that mattered most, each with the screen that shows it.</p></section>
+      <div class="img">Process image</div>
+      <section><h3>The result</h3><p>Placeholder copy. What shipped, how people used it, and what you would change next time.</p></section>
+      <div class="next"><a href="#work">All work</a><a id="p-next" href="#project-2">Next project</a></div>
+    </article>
+  </section>
+
+  <section class="view" id="v-about" aria-label="About">
+    <div class="wrap about">
+      <div class="portrait-w"><div id="portrait" class="img">Portrait</div></div>
+      <div>
+        <h1>About</h1>
+        <p>A short bio sits here: what you make, where you have made it, and what you are looking for next. Two or three sentences is plenty.</p>
+        <p>A second paragraph can carry the generalist story, the range of past work and why it adds up.</p>
+        <p><a class="btn" href="#contact">Get in touch</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-contact" aria-label="Contact">
+    <div class="wrap contact">
+      <h1>Say hello</h1>
+      <div id="band"></div>
+      <ul><li><a href="#contact">Email</a></li><li><a href="#contact">LinkedIn</a></li><li><a href="#contact">Résumé</a></li></ul>
+      <p class="note" style="margin-top:14px">Placeholder links.</p>
+    </div>
+  </section>
+</main>
+
+<div class="tune" id="tune">
+  <div class="card" role="group" aria-label="Prototype controls">
+    <div class="sw" id="sw"></div>
+    <div class="row"><span>Palette</span><button id="b-pal" type="button">Tidepool</button></div>
+    <div class="row"><span>Palette per view</span><button id="b-per" type="button">Off</button></div>
+    <div class="row"><span>Heading font</span><button id="b-font" type="button">Anton</button></div>
+    <div class="row"><span>Cluster side</span><button id="b-mir" type="button">Right</button></div>
+    <div class="row"><span>Gradient map</span><button id="b-map" type="button">On</button></div>
+    <div class="row"><span>Frame rate</span><span id="fps">–</span></div>
+  </div>
+  <button id="b-tune" type="button" aria-expanded="false">Tune</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+{
+/* ============ Settings: edit these ============ */
+
+// Gradient map palettes, darkest to lightest. Grey 0 maps to the first stop, grey 1 to the last.
+const PALETTES = {
+  Tidepool: ['#0b1d26', '#134e5e', '#2a9d8f', '#a8dadc', '#f1faee'],
+  Ember:    ['#140f12', '#4a1e2c', '#c8553d', '#f2a541', '#f8ecd4'],
+  Signal:   ['#101010', '#2f2f2f', '#ff5a1f', '#ffd23f', '#f3f0e8'],
+  Dusk:     ['#120f1f', '#3a2a5c', '#b04a6f', '#f08a5d', '#fde9d4'],
+  Mono:     ['#111111', '#3c3c3c', '#8a8a8a', '#cfcfcf', '#f5f5f2'],
+};
+// Used when "Palette per view" is on.
+const VIEW_PALETTE = { home: 'Tidepool', work: 'Signal', project: 'Ember', about: 'Dusk', contact: 'Tidepool' };
+
+// Heading fonts the panel cycles through.
+const FONTS = [
+  { name: 'Anton', family: "'Anton', Impact, 'Arial Narrow', sans-serif", weight: 400, stretch: '100%' },
+  { name: 'Big Shoulders', family: "'Big Shoulders Display', 'Arial Narrow', sans-serif", weight: 900, stretch: '100%' },
+  { name: 'Archivo XCond', family: "'Archivo', 'Arial Narrow', sans-serif", weight: 900, stretch: '62%' },
+];
+
+// The fixed semi-transparent black triangle, in fractions of the screen. d = landscape, p = portrait.
+const TRIANGLE = { opacity: 0.42, d: [[1, 0.42], [1, 1], [0.66, 1]], p: [[1, 0.74], [1, 1], [0.5, 1]] };
+
+const MOTION = { duration: 1.25, ease: 'power3.inOut', stagger: 0.035 };
+
+/* Layouts. 10 shapes, same order in every view (shape-01 to shape-10).
+   Free shape: [cx, cy, w, h, round, rot, grey, speed]
+     cx, cy = centre as a fraction of screen width / height; w, h = size as a fraction of the screen's short side;
+     round 0..1 (1 = pill or circle); rot in degrees; grey 0..1; speed = scroll speed (0 fixed, 1 moves with the page).
+   Anchored shape: { el, x, y, w, h, u, dx, dy, r, rot, g } sits on a page element. x, y, w, h are fractions of
+     that element's box (u:'w' or u:'h' sizes both sides from its width or height); it scrolls with the page.
+   { d: [...], p: [...] } gives a landscape and a portrait version. bg is the calm base grey.
+   70/30: each view keeps the detail in one cluster and leaves the rest of the screen empty. */
+const f = (d, p) => ({ d, p });
+const LAYOUTS = {
+  home: { bg: 0.95, shapes: [
+    f([0.80, 0.66, 0.42, 0.42, 1, 0, 0.42, 0.30], [0.60, 0.70, 0.62, 0.62, 1, 0, 0.42, 0.30]),
+    f([0.655,0.72, 0.10, 0.40, 1, 0, 0.70, 0.45], [0.18, 0.75, 0.14, 0.50, 1, 0, 0.70, 0.45]),
+    f([0.91, 0.48, 0.17, 0.17, 0.04, 12, 0.22, 0.20], [0.86, 0.60, 0.24, 0.24, 0.04, 12, 0.22, 0.20]),
+    f([0.92, 0.86, 0.30, 0.10, 0.1, 0, 0.62, 0.55], [0.76, 0.86, 0.42, 0.12, 0.1, 0, 0.62, 0.55]),
+    f([0.71, 0.50, 0.06, 0.06, 1, 0, 0.12, 0.70], [0.30, 0.58, 0.08, 0.08, 1, 0, 0.12, 0.70]),
+    f([0.79, 0.94, 0.50, 0.025, 1, 0, 0.30, 0.15], [0.50, 0.90, 0.86, 0.03, 1, 0, 0.30, 0.15]),
+    f([0.965,0.68, 0.08, 0.08, 0.2, 30, 0.82, 0.60], [0.93, 0.74, 0.10, 0.10, 0.2, 30, 0.82, 0.60]),
+    f([0.86, 0.66, 0.05, 0.22, 0, 0, 0.10, 0.40], [0.42, 0.74, 0.06, 0.30, 0, 0, 0.10, 0.40]),
+    f([0.625,0.90, 0.04, 0.04, 1, 0, 0.40, 0.80], [0.08, 0.88, 0.05, 0.05, 1, 0, 0.40, 0.80]),
+    f([0.74, 0.41, 0.18, 0.03, 1, -12, 0.55, 0.50], [0.52, 0.55, 0.30, 0.04, 1, -12, 0.55, 0.50]),
+  ]},
+  work: { bg: 0.95, shapes: [
+    { el: '#t1', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.80 },
+    { el: '#t2', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.86 },
+    { el: '#t3', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.74 },
+    { el: '#t4', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.86 },
+    { el: '#t5', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.80 },
+    { el: '#t6', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.74 },
+    f([0.86, 0.27, 0.26, 0.26, 1, 0, 0.30, 0.6], [0.84, 0.12, 0.30, 0.30, 1, 0, 0.30, 0.6]),
+    f([0.75, 0.34, 0.05, 0.20, 1, 0, 0.60, 0.8], [0.60, 0.16, 0.06, 0.20, 1, 0, 0.60, 0.8]),
+    f([0.94, 0.40, 0.10, 0.10, 0.05, 18, 0.12, 0.7], [0.95, 0.22, 0.10, 0.10, 0.05, 18, 0.12, 0.7]),
+    f([0.82, 0.43, 0.22, 0.025, 1, 0, 0.45, 0.6], [0.70, 0.25, 0.28, 0.03, 1, 0, 0.45, 0.6]),
+  ]},
+  project: { bg: 0.95, shapes: [
+    { el: '#ph', x: .18, y: .58, w: .36, h: .56, g: 0.55 },
+    { el: '#ph', x: .46, y: .46, w: .62, h: .62, u: 'h', r: 1, g: 0.30 },
+    { el: '#ph', x: .62, y: .70, w: .22, h: .26, r: .1, rot: -6, g: 0.82 },
+    { el: '#ph', x: .83, y: .44, w: .09, h: .70, r: 1, g: 0.18 },
+    { el: '#ph', x: .93, y: .74, w: .22, h: .22, u: 'h', r: 1, g: 0.68 },
+    { el: '#ph', x: .36, y: .28, w: .12, h: .12, u: 'h', r: .1, rot: 20, g: 0.10 },
+    { el: '#ph', x: .50, y: .94, w: 1, h: .018, r: 1, g: 0.40 },
+    { el: '#ph', x: .72, y: .32, w: .1, h: .06, r: .3, g: 0.62 },
+    { el: '#ph', x: .07, y: .30, w: .1, h: .1, u: 'h', r: 1, g: 0.85 },
+    { el: '#ph', x: .97, y: .30, w: .04, h: .04, u: 'w', r: 1, g: 0.25 },
+  ]},
+  about: { bg: 0.95, shapes: [
+    { el: '#portrait', x: .50, y: .50, w: 1.32, h: 1.32, u: 'w', r: 1, g: 0.55 },
+    { el: '#portrait', x: .02, y: .06, w: .26, h: .26, u: 'w', r: .08, rot: 18, g: 0.18 },
+    { el: '#portrait', x: 1.04, y: .90, w: .20, h: .20, u: 'w', r: 1, g: 0.28 },
+    { el: '#portrait', x: .50, y: 1.12, w: 1.36, h: .04, u: 'w', r: 1, rot: -4, g: 0.40 },
+    { el: '#portrait', x: -.14, y: .62, w: .06, h: .62, u: 'w', r: 1, g: 0.80 },
+    { el: '#portrait', x: .92, y: -.06, w: .36, h: .10, u: 'w', r: .2, rot: 8, g: 0.68 },
+    { el: '#portrait', x: 1.16, y: .34, w: .08, h: .08, u: 'w', r: 1, g: 0.10 },
+    { el: '#portrait', x: -.06, y: 1.0, w: .14, h: .14, u: 'w', r: .1, rot: -14, g: 0.72 },
+    { el: '#portrait', x: .30, y: -.12, w: .05, h: .05, u: 'w', r: 1, g: 0.30 },
+    { el: '#portrait', x: 1.10, y: .62, w: .03, h: .28, u: 'w', g: 0.50 },
+  ]},
+  contact: { bg: 0.95, shapes: [
+    { el: '#band', x: .50, y: .5, w: 3, h: 14, u: 'w', g: 0.40, abs: 'h' },
+    f([0.84, 0.30, 0.20, 0.20, 1, 0, 0.25, 0.3], [0.80, 0.22, 0.28, 0.28, 1, 0, 0.25, 0.3]),
+    f([0.93, 0.24, 0.08, 0.08, 0.1, 18, 0.65, 0.4], [0.94, 0.15, 0.10, 0.10, 0.1, 18, 0.65, 0.4]),
+    f([1.40, 0.20, 0.30, 0.30, 1, 0, 0.5, 0], [1.50, 0.20, 0.30, 0.30, 1, 0, 0.5, 0]),
+    f([1.30, 0.70, 0.10, 0.40, 1, 0, 0.7, 0], [1.40, 0.70, 0.10, 0.40, 1, 0, 0.7, 0]),
+    f([1.50, 0.50, 0.20, 0.20, 0.1, 30, 0.2, 0], [1.60, 0.50, 0.20, 0.20, 0.1, 30, 0.2, 0]),
+    f([1.25, 0.90, 0.40, 0.04, 1, 0, 0.3, 0], [1.35, 0.90, 0.40, 0.04, 1, 0, 0.3, 0]),
+    f([0.74, 0.36, 0.14, 0.02, 1, 0, 0.55, 0.3], [0.60, 0.27, 0.20, 0.02, 1, 0, 0.55, 0.3]),
+    f([1.35, 0.35, 0.06, 0.06, 1, 0, 0.1, 0], [1.45, 0.35, 0.06, 0.06, 1, 0, 0.1, 0]),
+    f([1.45, 0.80, 0.12, 0.12, 0.05, 0, 0.85, 0], [1.55, 0.80, 0.12, 0.12, 0.05, 0, 0.85, 0]),
+  ]},
+};
+
+// Placeholder projects.
+const PROJECTS = [
+  ['Project one', 'Interactive installation'], ['Project two', 'Interface design'], ['Project three', 'Game design'],
+  ['Project four', 'Motion and VFX'], ['Project five', 'Web experience'], ['Project six', 'Graphic design'],
+];
+
+/* ============ Engine ============ */
+const NS = 'http://www.w3.org/2000/svg';
+const $ = s => document.querySelector(s);
+const svg = $('#stage'), layer = $('#layer'), bgEl = $('#bg'), tri = $('#tri'), host = $('#shapes');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const G = window.gsap;
+let W = 1, H = 1, dirty = true, view = null, busy = 0;
+
+// Build work tiles from the placeholder list.
+$('#grid').innerHTML = PROJECTS.map((p, i) =>
+  `<a class="tile" id="t${i + 1}" href="#project-${i + 1}"><div class="img">Image</div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></a>`).join('');
+
+// Shapes: each is a <g> (position + rotation) holding a <rect>.
+const S = [], els = [];
+for (let i = 0; i < 10; i++) {
+  const g = document.createElementNS(NS, 'g'), r = document.createElementNS(NS, 'rect');
+  g.id = 'shape-' + String(i + 1).padStart(2, '0');
+  g.appendChild(r); host.appendChild(g);
+  els.push({ g, r });
+  S.push({ x: 0, y: 0, w: 0, h: 0, r: 0, rot: 0, g: 0.5, sp: 0.4 });
+}
+const base = { bg: 0.95 };
+
+const portrait = () => W / H < 1;
+let mirror = false;
+
+function target(v) {
+  const L = LAYOUTS[v], ph = portrait(), m = Math.min(W, H), sy = scrollY;
+  return L.shapes.map(e => {
+    if (e.d) e = ph && e.p ? e.p : e.d;
+    if (Array.isArray(e)) {
+      let [cx, cy, w, h, r, rot, g, sp = 0.4] = e;
+      if (mirror) { cx = 1 - cx; rot = -rot; }
+      return { x: cx * W, y: cy * H, w: w * m, h: h * m, r, rot, g, sp };
+    }
+    const el = document.querySelector(e.el);
+    if (!el) return null;
+    const b = el.getBoundingClientRect();
+    const uw = e.u === 'h' ? b.height : b.width, uh = e.u === 'w' ? b.width : b.height;
+    let w = e.w * uw, h = e.abs === 'h' ? e.h * (ph ? 1.4 : 1) : e.h * uh;
+    return { x: b.left + e.x * b.width + (e.dx || 0), y: b.top + sy + e.y * b.height + (e.dy || 0),
+      w, h, r: e.r || 0, rot: e.rot || 0, g: e.g, sp: 1 };
+  });
+}
+
+function render() {
+  const s = scrollY;
+  for (let i = 0; i < 10; i++) {
+    const o = S[i], e = els[i], w = Math.max(0, o.w), h = Math.max(0, o.h);
+    e.g.setAttribute('transform', `translate(${o.x.toFixed(1)} ${(o.y - s * o.sp).toFixed(1)}) rotate(${o.rot.toFixed(2)})`);
+    e.r.setAttribute('x', (-w / 2).toFixed(1)); e.r.setAttribute('y', (-h / 2).toFixed(1));
+    e.r.setAttribute('width', w.toFixed(1)); e.r.setAttribute('height', h.toFixed(1));
+    const rx = (Math.min(Math.max(o.r, 0), 1) * Math.min(w, h) / 2).toFixed(1);
+    e.r.setAttribute('rx', rx); e.r.setAttribute('ry', rx);
+    const c = Math.round(Math.min(Math.max(o.g, 0), 1) * 255);
+    e.r.setAttribute('fill', `rgb(${c},${c},${c})`);
+  }
+  const c = Math.round(base.bg * 255);
+  bgEl.setAttribute('fill', `rgb(${c},${c},${c})`);
+  dirty = false;
+}
+
+function moveTo(t, dur, stagger) {
+  if (G) { G.killTweensOf(S); G.killTweensOf(base); }
+  t.forEach((o, i) => {
+    if (!o) return;
+    if (!G || !dur) { Object.assign(S[i], o); return; }
+    G.to(S[i], { ...o, duration: dur, ease: MOTION.ease, delay: i * stagger, onUpdate: () => { dirty = true; } });
+  });
+  const bg = LAYOUTS[view].bg;
+  if (!G || !dur) base.bg = bg; else G.to(base, { bg, duration: dur, ease: MOTION.ease, onUpdate: () => { dirty = true; } });
+  dirty = true;
+}
+
+function sizeStage() {
+  W = svg.clientWidth || innerWidth; H = svg.clientHeight || innerHeight;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  bgEl.setAttribute('width', W); bgEl.setAttribute('height', H);
+  const pts = (portrait() ? TRIANGLE.p : TRIANGLE.d).map(([x, y]) => [(mirror ? 1 - x : x) * W, y * H]);
+  tri.setAttribute('points', pts.map(p => p.join(',')).join(' '));
+  tri.setAttribute('fill-opacity', TRIANGLE.opacity);
+  dirty = true;
+}
+
+/* Palette */
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const toHex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+let cur = PALETTES.Tidepool.map(hex), palName = 'Tidepool', perView = false, mapOn = true, fontIx = 0;
+function applyPal() {
+  ['#fr', '#fg', '#fb'].forEach((id, ch) => $(id).setAttribute('tableValues', cur.map(c => (c[ch] / 255).toFixed(4)).join(' ')));
+  const r = document.documentElement.style;
+  r.setProperty('--ink', toHex(cur[0])); r.setProperty('--paper', toHex(cur[cur.length - 1])); r.setProperty('--mid', toHex(cur[2]));
+  $('#sw').innerHTML = cur.map(c => `<i style="background:${toHex(c)}"></i>`).join('');
+}
+function setPal(name, dur) {
+  const to = PALETTES[name].map(hex), from = cur.map(c => c.slice());
+  if (!G || !dur) { cur = to; applyPal(); return; }
+  const p = { t: 0 };
+  G.to(p, { t: 1, duration: dur, ease: 'power2.inOut', onUpdate: () => {
+    cur = from.map((c, i) => c.map((v, k) => v + (to[i][k] - v) * p.t)); applyPal();
+  } });
+}
+
+/* Views */
+function parse() {
+  const h = location.hash.slice(1);
+  const m = /^project-([1-6])$/.exec(h);
+  if (m) return ['project', +m[1]];
+  return [['work', 'about', 'contact'].includes(h) ? h : 'home', 0];
+}
+async function go() {
+  const [v, n] = parse(), job = ++busy;
+  const old = view && document.getElementById('v-' + view), nu = document.getElementById('v-' + v);
+  if (old) { old.classList.remove('show'); if (!reduced) await new Promise(r => setTimeout(r, 220)); }
+  if (job !== busy) return;
+  if (old) old.classList.remove('on');
+  view = v;
+  if (v === 'project') {
+    const p = PROJECTS[n - 1];
+    $('#p-title').textContent = p[0]; $('#p-kicker').textContent = 'Case study · ' + p[1];
+    $('#p-next').href = '#project-' + (n % 6 + 1);
+    document.title = p[0] + ' · prototype';
+  } else document.title = 'Gradient map portfolio prototype';
+  document.querySelectorAll('.links a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  nu.classList.add('on');
+  scrollTo(0, 0);
+  await new Promise(r => requestAnimationFrame(r));
+  if (perView) setPal(VIEW_PALETTE[v], reduced ? 0 : 1.2);
+  moveTo(target(v), reduced ? 0 : MOTION.duration, MOTION.stagger);
+  setTimeout(() => nu.classList.add('show'), reduced ? 0 : 380);
+}
+
+function relayout(d = 0.35) { if (view) moveTo(target(view), reduced ? 0 : d, 0); }
+
+/* Panel */
+const btn = id => $(id);
+btn('#b-tune').onclick = () => { const o = $('#tune').classList.toggle('open'); btn('#b-tune').setAttribute('aria-expanded', o); btn('#b-tune').textContent = o ? 'Close' : 'Tune'; };
+btn('#b-pal').onclick = () => {
+  const names = Object.keys(PALETTES); palName = names[(names.indexOf(palName) + 1) % names.length];
+  perView = false; syncUI(); setPal(palName, reduced ? 0 : 0.8);
+};
+btn('#b-per').onclick = () => { perView = !perView; syncUI(); setPal(perView ? VIEW_PALETTE[view] : palName, reduced ? 0 : 0.8); };
+btn('#b-map').onclick = () => { mapOn = !mapOn; mapOn ? layer.setAttribute('filter', 'url(#gmap)') : layer.removeAttribute('filter'); syncUI(); };
+btn('#b-font').onclick = () => { fontIx = (fontIx + 1) % FONTS.length; applyFont(); syncUI(); setTimeout(() => relayout(0.4), 120); };
+btn('#b-mir').onclick = () => { mirror = !mirror; document.body.classList.toggle('mirror', mirror); sizeStage(); syncUI(); requestAnimationFrame(() => relayout(1)); };
+function applyFont() {
+  const F = FONTS[fontIx], r = document.documentElement.style;
+  r.setProperty('--h1-font', F.family); r.setProperty('--h1-weight', F.weight); r.setProperty('--h1-stretch', F.stretch);
+}
+function syncUI() {
+  btn('#b-pal').textContent = perView ? 'Per view' : palName;
+  btn('#b-per').textContent = perView ? 'On' : 'Off';
+  btn('#b-map').textContent = mapOn ? 'On' : 'Off (raw greys)';
+  btn('#b-font').textContent = FONTS[fontIx].name;
+  btn('#b-mir').textContent = mirror ? 'Left' : 'Right';
+}
+
+/* Loop: render when something changed, count frames for the FPS readout */
+let frames = 0, last = performance.now();
+function loop(t) {
+  if (dirty) render();
+  frames++;
+  if (t - last > 500) { $('#fps').textContent = Math.round(frames * 1000 / (t - last)) + ' fps'; frames = 0; last = t; }
+  requestAnimationFrame(loop);
+}
+addEventListener('scroll', () => { dirty = true; }, { passive: true });
+
+const ro = new ResizeObserver(() => {
+  const w = svg.clientWidth, h = svg.clientHeight;
+  if (w === W && h === H) return;
+  sizeStage(); relayout(0.3);
+});
+
+function boot(d) {
+  if (d && PALETTES[d.pal]) palName = d.pal;
+  perView = !!(d && d.per); mapOn = !(d && d.map === false); fontIx = (d && d.font) | 0; mirror = !!(d && d.mir);
+  if (fontIx >= FONTS.length) fontIx = 0;
+  document.body.classList.toggle('mirror', mirror);
+  if (!mapOn) layer.removeAttribute('filter');
+  applyFont(); syncUI();
+  sizeStage();
+  const [v] = parse();
+  cur = PALETTES[perView ? VIEW_PALETTE[v] : palName].map(hex); applyPal();
+  // Start from a gathered pile in the cluster corner, then fly into the first layout.
+  S.forEach((o, i) => Object.assign(o, { x: W * (mirror ? 0.1 : 0.9), y: H * 0.9, w: 0, h: 0, r: 1, rot: 0, g: 0.5, sp: 0 }));
+  ro.observe(svg);
+  addEventListener('hashchange', go);
+  if (document.fonts) document.fonts.ready.then(() => relayout(0.4));
+  go();
+  requestAnimationFrame(loop);
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ pal: palName, per: perView, map: mapOn, font: fontIx, mir: mirror }));
+if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
+}
+</script>
+</body>
+</html>
