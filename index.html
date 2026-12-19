@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gradient map portfolio prototype</title>
-<meta name="claude:search" content="A working prototype of a minimalist portfolio website. Grey shapes sit in one fixed layer under a semi-transparent triangle and are recolored by a gradient map; moving between Home, Work, a project page, About and Contact tweens every shape into a new clustered layout. A small tuning panel switches palettes, heading fonts and layout mirroring, turns the gradient map off and shows the frame rate.">
+<meta name="claude:search" content="A working prototype of a minimalist portfolio website. Grey shapes sit in one fixed layer under a semi-transparent triangle and are recolored by a gradient map; moving between Home, Work, a project page, About and Contact tweens every shape into a new clustered layout. A small tuning panel switches palettes, heading fonts, triangle size and layout mirroring, turns the gradient map off and shows the frame rate.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,400..900&family=Big+Shoulders+Display:wght@900&display=swap" rel="stylesheet">
@@ -83,7 +83,7 @@ body.mirror .about .portrait-w{order:2}
 .contact h1{font-size:clamp(56px,10vw,160px)}
 .contact ul{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:6px 26px;font-weight:600;font-size:18px}
 .contact li a{min-height:44px;display:inline-flex;align-items:center}
-#band{height:1px}
+#band{height:1px;margin-top:26px}
 
 /* Tuning panel */
 .tune{position:fixed;right:12px;bottom:12px;z-index:4;font-size:13px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -192,6 +192,7 @@ body.mirror .about .portrait-w{order:2}
     <div class="row"><span>Palette</span><button id="b-pal" type="button">Tidepool</button></div>
     <div class="row"><span>Palette per view</span><button id="b-per" type="button">Off</button></div>
     <div class="row"><span>Heading font</span><button id="b-font" type="button">Anton</button></div>
+    <div class="row"><span>Triangle</span><button id="b-tri" type="button">Small</button></div>
     <div class="row"><span>Cluster side</span><button id="b-mir" type="button">Right</button></div>
     <div class="row"><span>Gradient map</span><button id="b-map" type="button">On</button></div>
     <div class="row"><span>Frame rate</span><span id="fps">–</span></div>
@@ -223,7 +224,12 @@ const FONTS = [
 ];
 
 // The fixed semi-transparent black triangle, in fractions of the screen. d = landscape, p = portrait.
-const TRIANGLE = { opacity: 0.42, d: [[1, 0.42], [1, 1], [0.66, 1]], p: [[1, 0.74], [1, 1], [0.5, 1]] };
+// The panel cycles through these; the first is the default.
+const TRIANGLES = {
+  Small: { opacity: 0.42, d: [[1, 0.62], [1, 1], [0.8, 1]], p: [[1, 0.8], [1, 1], [0.64, 1]] },
+  Large: { opacity: 0.42, d: [[1, 0.42], [1, 1], [0.66, 1]], p: [[1, 0.66], [1, 1], [0.4, 1]] },
+  Off:   { opacity: 0, d: [[1, 1], [1, 1], [1, 1]], p: [[1, 1], [1, 1], [1, 1]] },
+};
 
 const MOTION = { duration: 1.25, ease: 'power3.inOut', stagger: 0.035 };
 
@@ -237,7 +243,7 @@ const MOTION = { duration: 1.25, ease: 'power3.inOut', stagger: 0.035 };
    70/30: each view keeps the detail in one cluster and leaves the rest of the screen empty. */
 const f = (d, p) => ({ d, p });
 const LAYOUTS = {
-  home: { bg: 0.95, shapes: [
+  home: { bg: 1, shapes: [
     f([0.80, 0.66, 0.42, 0.42, 1, 0, 0.42, 0.30], [0.60, 0.70, 0.62, 0.62, 1, 0, 0.42, 0.30]),
     f([0.655,0.72, 0.10, 0.40, 1, 0, 0.70, 0.45], [0.18, 0.75, 0.14, 0.50, 1, 0, 0.70, 0.45]),
     f([0.91, 0.48, 0.17, 0.17, 0.04, 12, 0.22, 0.20], [0.86, 0.60, 0.24, 0.24, 0.04, 12, 0.22, 0.20]),
@@ -249,19 +255,19 @@ const LAYOUTS = {
     f([0.625,0.90, 0.04, 0.04, 1, 0, 0.40, 0.80], [0.08, 0.88, 0.05, 0.05, 1, 0, 0.40, 0.80]),
     f([0.74, 0.41, 0.18, 0.03, 1, -12, 0.55, 0.50], [0.52, 0.55, 0.30, 0.04, 1, -12, 0.55, 0.50]),
   ]},
-  work: { bg: 0.95, shapes: [
+  work: { bg: 1, shapes: [
     { el: '#t1', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.80 },
     { el: '#t2', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.86 },
     { el: '#t3', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.74 },
     { el: '#t4', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.86 },
     { el: '#t5', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.80 },
     { el: '#t6', x: .5, y: .5, w: 1, h: 1, dx: 12, dy: 12, g: 0.74 },
-    f([0.86, 0.27, 0.26, 0.26, 1, 0, 0.30, 0.6], [0.84, 0.12, 0.30, 0.30, 1, 0, 0.30, 0.6]),
-    f([0.75, 0.34, 0.05, 0.20, 1, 0, 0.60, 0.8], [0.60, 0.16, 0.06, 0.20, 1, 0, 0.60, 0.8]),
-    f([0.94, 0.40, 0.10, 0.10, 0.05, 18, 0.12, 0.7], [0.95, 0.22, 0.10, 0.10, 0.05, 18, 0.12, 0.7]),
-    f([0.82, 0.43, 0.22, 0.025, 1, 0, 0.45, 0.6], [0.70, 0.25, 0.28, 0.03, 1, 0, 0.45, 0.6]),
+    f([0.86, 0.18, 0.20, 0.20, 1, 0, 0.30, 0.6], [0.84, 0.15, 0.26, 0.26, 1, 0, 0.30, 0.6]),
+    f([0.76, 0.20, 0.04, 0.16, 1, 0, 0.60, 0.8], [0.62, 0.15, 0.05, 0.18, 1, 0, 0.60, 0.8]),
+    f([0.95, 0.27, 0.08, 0.08, 0.05, 18, 0.12, 0.7], [0.95, 0.22, 0.09, 0.09, 0.05, 18, 0.12, 0.7]),
+    f([0.80, 0.31, 0.18, 0.02, 1, 0, 0.45, 0.6], [0.70, 0.25, 0.26, 0.025, 1, 0, 0.45, 0.6]),
   ]},
-  project: { bg: 0.95, shapes: [
+  project: { bg: 1, shapes: [
     { el: '#ph', x: .18, y: .58, w: .36, h: .56, g: 0.55 },
     { el: '#ph', x: .46, y: .46, w: .62, h: .62, u: 'h', r: 1, g: 0.30 },
     { el: '#ph', x: .62, y: .70, w: .22, h: .26, r: .1, rot: -6, g: 0.82 },
@@ -273,7 +279,7 @@ const LAYOUTS = {
     { el: '#ph', x: .07, y: .30, w: .1, h: .1, u: 'h', r: 1, g: 0.85 },
     { el: '#ph', x: .97, y: .30, w: .04, h: .04, u: 'w', r: 1, g: 0.25 },
   ]},
-  about: { bg: 0.95, shapes: [
+  about: { bg: 1, shapes: [
     { el: '#portrait', x: .50, y: .50, w: 1.32, h: 1.32, u: 'w', r: 1, g: 0.55 },
     { el: '#portrait', x: .02, y: .06, w: .26, h: .26, u: 'w', r: .08, rot: 18, g: 0.18 },
     { el: '#portrait', x: 1.04, y: .90, w: .20, h: .20, u: 'w', r: 1, g: 0.28 },
@@ -285,7 +291,7 @@ const LAYOUTS = {
     { el: '#portrait', x: .30, y: -.12, w: .05, h: .05, u: 'w', r: 1, g: 0.30 },
     { el: '#portrait', x: 1.10, y: .62, w: .03, h: .28, u: 'w', g: 0.50 },
   ]},
-  contact: { bg: 0.95, shapes: [
+  contact: { bg: 1, shapes: [
     { el: '#band', x: .50, y: .5, w: 3, h: 14, u: 'w', g: 0.40, abs: 'h' },
     f([0.84, 0.30, 0.20, 0.20, 1, 0, 0.25, 0.3], [0.80, 0.22, 0.28, 0.28, 1, 0, 0.25, 0.3]),
     f([0.93, 0.24, 0.08, 0.08, 0.1, 18, 0.65, 0.4], [0.94, 0.15, 0.10, 0.10, 0.1, 18, 0.65, 0.4]),
@@ -329,7 +335,7 @@ for (let i = 0; i < 10; i++) {
 const base = { bg: 0.95 };
 
 const portrait = () => W / H < 1;
-let mirror = false;
+let mirror = false, triName = 'Small';
 
 function target(v) {
   const L = LAYOUTS[v], ph = portrait(), m = Math.min(W, H), sy = scrollY;
@@ -383,9 +389,10 @@ function sizeStage() {
   W = svg.clientWidth || innerWidth; H = svg.clientHeight || innerHeight;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   bgEl.setAttribute('width', W); bgEl.setAttribute('height', H);
-  const pts = (portrait() ? TRIANGLE.p : TRIANGLE.d).map(([x, y]) => [(mirror ? 1 - x : x) * W, y * H]);
+  const T = TRIANGLES[triName];
+  const pts = (portrait() ? T.p : T.d).map(([x, y]) => [(mirror ? 1 - x : x) * W, y * H]);
   tri.setAttribute('points', pts.map(p => p.join(',')).join(' '));
-  tri.setAttribute('fill-opacity', TRIANGLE.opacity);
+  tri.setAttribute('fill-opacity', T.opacity);
   dirty = true;
 }
 
@@ -448,6 +455,7 @@ btn('#b-pal').onclick = () => {
 };
 btn('#b-per').onclick = () => { perView = !perView; syncUI(); setPal(perView ? VIEW_PALETTE[view] : palName, reduced ? 0 : 0.8); };
 btn('#b-map').onclick = () => { mapOn = !mapOn; mapOn ? layer.setAttribute('filter', 'url(#gmap)') : layer.removeAttribute('filter'); syncUI(); };
+btn('#b-tri').onclick = () => { const k = Object.keys(TRIANGLES); triName = k[(k.indexOf(triName) + 1) % k.length]; sizeStage(); syncUI(); };
 btn('#b-font').onclick = () => { fontIx = (fontIx + 1) % FONTS.length; applyFont(); syncUI(); setTimeout(() => relayout(0.4), 120); };
 btn('#b-mir').onclick = () => { mirror = !mirror; document.body.classList.toggle('mirror', mirror); sizeStage(); syncUI(); requestAnimationFrame(() => relayout(1)); };
 function applyFont() {
@@ -460,6 +468,7 @@ function syncUI() {
   btn('#b-map').textContent = mapOn ? 'On' : 'Off (raw greys)';
   btn('#b-font').textContent = FONTS[fontIx].name;
   btn('#b-mir').textContent = mirror ? 'Left' : 'Right';
+  btn('#b-tri').textContent = triName;
 }
 
 /* Loop: render when something changed, count frames for the FPS readout */
@@ -482,6 +491,7 @@ function boot(d) {
   if (d && PALETTES[d.pal]) palName = d.pal;
   perView = !!(d && d.per); mapOn = !(d && d.map === false); fontIx = (d && d.font) | 0; mirror = !!(d && d.mir);
   if (fontIx >= FONTS.length) fontIx = 0;
+  if (d && TRIANGLES[d.tri]) triName = d.tri;
   document.body.classList.toggle('mirror', mirror);
   if (!mapOn) layer.removeAttribute('filter');
   applyFont(); syncUI();
@@ -497,7 +507,7 @@ function boot(d) {
   requestAnimationFrame(loop);
 }
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({ pal: palName, per: perView, map: mapOn, font: fontIx, mir: mirror }));
+if (hot && hot.snapshot) hot.snapshot(() => ({ pal: palName, per: perView, map: mapOn, font: fontIx, mir: mirror, tri: triName }));
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
 }
 </script>
