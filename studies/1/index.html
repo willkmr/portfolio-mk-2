@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-study="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 1 · Prism</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../study.css">
+<style>
+/* Layout after Adcker: one centred stack of huge type with small notes tucked beside it. */
+#page{min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px var(--pad);font-weight:600;font-size:14px}
+.top nav{display:flex;gap:22px}.top a{text-decoration:none}
+#hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:40px var(--pad) 18vh}
+#stack{text-align:center;font-size:clamp(76px,15.5vw,232px);line-height:.92}
+#stack .ln{display:block}
+.slot{display:inline-block;width:.62em;height:.62em;vertical-align:.08em;margin:0 .06em}
+.note{position:absolute;font-size:13px;font-weight:500;max-width:15ch;line-height:1.35}
+.n1{left:var(--pad);top:30%}.n2{right:var(--pad);top:44%;text-align:right}
+#work{padding:12vh var(--pad) 10vh;color:var(--paper)}
+#work .label{display:flex;justify-content:space-between;border-bottom:1px solid currentColor;padding-bottom:10px}
+.rows{list-style:none;margin:0;padding:0}
+.rows a{display:grid;grid-template-columns:48px 1fr auto;gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid rgba(243,239,230,.25);text-decoration:none}
+.rows .t{font-size:clamp(40px,6vw,84px);text-align:center}
+.rows .n,.rows .y{font-size:13px;opacity:.7}.rows .y{text-align:right;min-width:48px}
+.end{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-top:12vh;flex-wrap:wrap}
+.end .h{font-size:clamp(56px,9vw,140px)}
+.end a{font-weight:600}
+@media (max-width:640px){
+  #stack{font-size:20.5vw}
+  .n1{top:auto;bottom:calc(18vh + 8px);left:var(--pad)}.n2{display:none}
+  .rows a{grid-template-columns:28px 1fr auto}.rows .t{text-align:left}
+}
+</style>
+</head>
+<body>
+<div id="page" class="field">
+  <header class="top"><span>Will Kommor</span><nav><a href="#work">Work</a><a href="#end">Contact</a></nav></header>
+  <section id="hero">
+    <h1 class="h" id="stack"><span class="ln">Interactive</span><span class="ln">( <span class="slot ph"></span> ) media</span><span class="ln">for play</span><span class="ln">and places</span></h1>
+    <p class="note n1">Designer and developer. Placeholder copy for the study.</p>
+    <p class="note n2">Showreel 2019–2026, coming soon.</p>
+  </section>
+  <section id="work">
+    <div class="label small"><span>Selected work</span><span>06</span></div>
+    <ul class="rows">
+      <li><a href="#"><span class="n">01</span><span class="t h">Tide Table</span><span class="y">2026</span></a></li>
+      <li><a href="#"><span class="n">02</span><span class="t h">Night Garden</span><span class="y">2025</span></a></li>
+      <li><a href="#"><span class="n">03</span><span class="t h">Paper Orchestra</span><span class="y">2025</span></a></li>
+      <li><a href="#"><span class="n">04</span><span class="t h">Signal Fires</span><span class="y">2024</span></a></li>
+      <li><a href="#"><span class="n">05</span><span class="t h">Lantern Walk</span><span class="y">2023</span></a></li>
+      <li><a href="#"><span class="n">06</span><span class="t h">Small Weathers</span><span class="y">2022</span></a></li>
+    </ul>
+    <div class="end" id="end"><p class="h">Say hello</p><a href="#">hello@example.com</a></div>
+  </section>
+</div>
+<script src="../cuts.js"></script>
+<script src="../bar.js"></script>
+<script>
+// Four cuts fan out from one point on the left edge, like light through a prism.
+// Each one fills below its line, so the slivers between them step through yellow, coral and teal into ink.
+const page = document.getElementById('page'), hero = document.getElementById('hero');
+const field = new Cuts.Field(page, { cuts: [0, 1, 2, 3].map(() => ({ x: 0, n: 80 })) });
+let pointer = 0, eased = 0;
+const pose = t => {
+  const phone = field.w < 640;
+  const base = phone ? -24 : -15, spread = (phone ? 4.6 : 2.6) + Math.sin(t * .45) * (phone ? 1.2 : .9);
+  const tilt = Math.sin(t * .23) * 1.6 + eased * 3;
+  const py = hero.offsetTop + hero.offsetHeight * (phone ? .84 : .8);
+  field.cuts.forEach((c, i) => { c.px = -2; c.py = py; c.n = base + tilt + i * spread + 90; });
+};
+field.on(k => { if (k === 'layout') pose(0); });
+field.flip(document.getElementById('stack'), 3);
+pose(0); field.layout();
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pointer = e.clientX / innerWidth - .5; });
+Cuts.loop(hero, t => { eased += (pointer - eased) * .04; pose(t); field.redraw(); });
+</script>
+</body>
+</html>

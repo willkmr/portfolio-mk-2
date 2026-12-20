@@ -1,0 +1,22 @@
+/* Shared look for the layout studies: Riso palette, League Gothic headings, Archivo text. */
+:root{--paper:#f3efe6;--d1:#f5c64f;--d2:#ee6c4d;--d3:#2f7c86;--ink:#1b1a2e;
+  --h:'League Gothic','Arial Narrow',sans-serif;--pad:clamp(16px,4vw,48px)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+p{margin:0 0 1em;max-width:60ch}
+.h{font-family:var(--h);font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.88;margin:0}
+.small{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.field>:not(.cuts-layer){position:relative;z-index:1}
+.on-deep{color:var(--paper)}
+.flip-host{position:relative}
+.flip{position:absolute;inset:0;color:var(--paper);pointer-events:none}
+.ph{background:repeating-linear-gradient(135deg,rgba(27,26,46,.07) 0 12px,rgba(27,26,46,.13) 12px 24px);display:flex;align-items:flex-end;padding:10px 12px;font-size:12px}
+/* Study bar: which study this is, with links to the others */
+.sbar{position:fixed;z-index:20;right:10px;top:10px;display:flex;gap:2px;font:600 12px/1 Archivo,system-ui,sans-serif}
+.sbar a{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;padding:0 10px;background:var(--ink);color:var(--paper);text-decoration:none}
+.sbar a[aria-current]{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.sbar .all{padding:0 12px}
+@media (max-width:640px){.sbar{top:auto;bottom:10px;right:10px}.sbar a{min-width:34px;min-height:34px}}
