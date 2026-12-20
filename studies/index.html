@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gradient map cuts · five layout studies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="study.css">
+<style>
+header{padding:72px var(--pad) 28px;display:grid;grid-template-columns:repeat(12,1fr);gap:20px;align-items:end}
+header .h{grid-column:1/8;font-size:clamp(64px,9vw,150px)}
+header p{grid-column:8/13;margin:0;font-size:15px}
+ol{list-style:none;margin:0;padding:0 var(--pad) 80px}
+li a{display:grid;grid-template-columns:70px minmax(0,1.1fr) minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:baseline;padding:22px 0;border-top:1px solid var(--ink);text-decoration:none}
+li:last-child a{border-bottom:1px solid var(--ink)}
+.no{font-family:var(--h);font-size:56px;line-height:1}
+.t{font-family:var(--h);text-transform:uppercase;font-size:clamp(40px,4.4vw,72px);line-height:1}
+.d{font-size:16px;margin:0}
+.r{font-size:13px;opacity:.7;text-align:right}
+.swatches{display:flex;gap:0;margin-top:14px}.swatches i{width:28px;height:14px}
+.foot{padding:0 var(--pad) 60px;font-size:13px}
+@media (max-width:760px){header{grid-template-columns:1fr}header .h,header p{grid-column:1}
+  li a{grid-template-columns:48px 1fr;row-gap:6px}.d,.r{grid-column:2}.r{text-align:left}.no{font-size:40px}}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="h">Five studies</h1>
+  <p>How edge-to-edge cuts could carry a portfolio layout. Each cut is a straight line from page edge to page edge with fill on one side, and it moves by rotating. Wherever cuts overlap, the colour steps one place down the Riso palette.
+  <span class="swatches" aria-hidden="true"><i style="background:#f3efe6;box-shadow:inset 0 0 0 1px #1b1a2e"></i><i style="background:#f5c64f"></i><i style="background:#ee6c4d"></i><i style="background:#2f7c86"></i><i style="background:#1b1a2e"></i></span></p>
+</header>
+<ol>
+  <li><a href="1/"><span class="no">1</span><span class="t">Prism</span><p class="d">Four cuts fan out from one point under a centred stack of huge type, like light through a prism. The slivers between them step through the whole palette into an ink floor that holds the work list.</p><span class="r">Layout after Adcker</span></a></li>
+  <li><a href="2/"><span class="no">2</span><span class="t">Corner</span><p class="d">A visible hairline grid. The cuts pivot on grid crossings and gather in one corner, where each view keeps its detail. Switching Work, About and Contact turns them toward a new corner.</p><span class="r">Layout after Antoine Wodniack</span></a></li>
+  <li><a href="3/"><span class="no">3</span><span class="t">Chapters</span><p class="d">The page is a stack of chapters. Each starts with a cut, so the page goes one colour deeper per chapter. A seam leans as it comes up the screen and levels out at the top.</p><span class="r">Layout after Mosby’s Files</span></a></li>
+  <li><a href="4/"><span class="no">4</span><span class="t">Split</span><p class="d">A calm column on the left, the work on the right. One steep cut is the split; three more cross the work side and turn to a new arrangement for each project as it scrolls past.</p><span class="r">Layout after Grégory Lallé</span></a></li>
+  <li><a href="5/"><span class="no">5</span><span class="t">Covers</span><p class="d">A grid of project cards on a calm page. Each cover is its own arrangement of four cuts, a stand-in for images until the real ones are cleared. Hovering or scrolling turns them.</p><span class="r">Layout after card-grid portfolios</span></a></li>
+</ol>
+<p class="foot">Placeholder content throughout. On a computer, <a href="frames.html">phone frames</a> show any study at three iPhone sizes. Add ?fps=1 to a study's address for a frame-rate meter.</p>
+</body>
+</html>

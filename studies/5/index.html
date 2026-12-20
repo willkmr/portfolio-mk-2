@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" data-study="5">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 5 · Covers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../study.css">
+<style>
+/* Layout after the card-grid portfolios (Two26, Lama Lama): an index of project cards on a calm page.
+   Each card's cover is made of four cuts, its own arrangement of the full palette, until real images are cleared.
+   Point at a card (or scroll it into the middle on a phone) and its cuts turn to a second arrangement. */
+header{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;padding:110px var(--pad) 56px;align-items:end}
+header .h{grid-column:1/8;font-size:clamp(80px,12vw,200px)}
+header p{grid-column:9/13;font-size:16px;margin:0}
+.filters{display:flex;gap:18px;padding:0 var(--pad) 14px;font-size:13px;font-weight:600;border-bottom:1px solid var(--ink);margin:0 var(--pad);padding-left:0;padding-right:0}
+.filters span{opacity:.5}.filters span:first-child{opacity:1}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:56px 24px;padding:28px var(--pad) 120px}
+.card{text-decoration:none;display:block}
+.card:nth-child(3n+2){margin-top:72px}
+.cover{aspect-ratio:4/5;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(27,26,46,.15)}
+.cover .no{position:absolute;left:12px;top:8px;font-family:var(--h);font-size:64px;line-height:1;z-index:2}
+.cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:12px;border-bottom:1px solid rgba(27,26,46,.3);padding-bottom:10px}
+.cap b{font-family:var(--h);font-weight:400;text-transform:uppercase;font-size:34px;line-height:1}
+.cap span{font-size:13px;opacity:.75;text-align:right}
+@media (max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.card:nth-child(3n+2){margin-top:0}.card:nth-child(even){margin-top:56px}}
+@media (max-width:560px){header{grid-template-columns:1fr;padding-top:80px}header .h,header p{grid-column:1}.cards{grid-template-columns:1fr}.card:nth-child(even){margin-top:0}}
+</style>
+</head>
+<body>
+<header><h1 class="h">Selected<br>work</h1><p>Placeholder line. Six projects, 2021–2026. Covers are made of cuts until the real images are ready.</p></header>
+<div class="filters"><span>All</span><span>Exhibits</span><span>Games</span><span>Web</span></div>
+<main class="cards" id="cards"></main>
+<script src="../cuts.js"></script>
+<script src="../bar.js"></script>
+<script>
+// Each project: four cuts as [x, y, n] (pivot as fractions of the cover, n = the way the fill faces),
+// a rest arrangement and a turned one. All four face roughly the same way, so the cover steps
+// from page colour through yellow, coral and teal to ink. The number sits in the corner that stays page colour.
+const P = [
+  ['Tide Table', 'Exhibit · 2026',      [[.3, 1, -60], [.7, .4, 20], [.5, .7, -20], [.9, .9, 40]],  [-25, 30, -15, 20]],
+  ['Night Garden', 'Installation · 2025', [[1, .2, 150], [.4, .9, 70], [.6, .5, 100], [.2, .7, 120]], [20, -25, 30, -15]],
+  ['Paper Orchestra', 'Web · 2025',     [[.5, .3, 80], [.8, .5, 110], [.2, .6, 60], [.6, .8, 95]],   [-12, 14, -18, 10]],
+  ['Signal Fires', 'Game · 2024',       [[.6, 0, 30], [1, .6, 160], [.4, .6, 50], [.8, .9, 120]],    [30, -20, 15, -35]],
+  ['Lantern Walk', 'Event · 2023',      [[.2, .4, 40], [.55, .55, 25], [.75, .3, 55], [.6, .85, 10]],[ -20, 25, -10, 15]],
+  ['Small Weathers', 'Web · 2022',      [[0, .8, -30], [.5, .6, -50], [.9, .2, -10], [.7, .9, -70]], [25, -15, 35, -20]],
+];
+const cards = document.getElementById('cards');
+const fields = P.map(([t, m, cuts, turn], i) => {
+  const a = document.createElement('a'); a.className = 'card'; a.href = '#';
+  a.innerHTML = `<div class="cover"><span class="no">0${i + 1}</span></div><div class="cap"><b>${t}</b><span>${m}</span></div>`;
+  cards.appendChild(a);
+  const rest = cuts.map(([x, y, n]) => ({ x, y, n }));
+  const turned = cuts.map(([x, y, n], k) => ({ x, y, n: n + turn[k] }));
+  const f = new Cuts.Field(a.querySelector('.cover'), { cuts: rest.map(c => ({ ...c })) });
+  f.tone([a.querySelector('.no')], 3);
+  f.rest = rest; f.turned = turned; f.card = a;
+  a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') f.to(f.turned, 900); });
+  a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') f.to(f.rest, 900); });
+  return f;
+});
+// Touch screens: the card in the middle of the screen turns.
+if (!matchMedia('(hover: hover)').matches || Cuts.Q.has('touch')) {
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const f = fields.find(x => x.card === e.target); f.to(e.isIntersecting ? f.turned : f.rest, 900);
+  }), { rootMargin: '-40% 0px -40% 0px' });
+  fields.forEach(f => io.observe(f.card));
+}
+</script>
+</body>
+</html>

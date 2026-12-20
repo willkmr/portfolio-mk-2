@@ -79,6 +79,8 @@ class Field {
   // Pivot in px: fractions of the box plus optional px offsets, or absolute px (px/py).
   resolve() {
     for (const c of this.cuts) {
+      // A cut can also be given by where it meets the top edge (x1) and the bottom edge (x2), filling to the right.
+      if (c.x1 != null) { c.X = c.x1 * this.w; c.Y = 0; c.n = Math.atan2(-(c.x2 - c.x1) * this.w, this.h) * 180 / Math.PI; continue; }
       c.X = c.px != null ? c.px : c.x * this.w + (c.dx || 0);
       c.Y = c.py != null ? c.py : c.y * this.h + (c.dy || 0);
     }
@@ -154,7 +156,7 @@ class Field {
   to(targets, dur = 1100, fn = ease.inOut) {
     if (REDUCED) dur = 1;
     const start = performance.now();
-    const from = this.cuts.map(c => ({ n: c.n, x: c.x, y: c.y, dx: c.dx || 0, dy: c.dy || 0 }));
+    const from = this.cuts.map(c => ({ n: c.n, x: c.x, y: c.y, dx: c.dx || 0, dy: c.dy || 0, x1: c.x1, x2: c.x2 }));
     const goal = targets.map((t, i) => t && { ...from[i], ...t, n: t.n != null ? shortest(from[i].n, t.n) : from[i].n });
     const id = Symbol(); this.active = id;
     return new Promise(res => {
@@ -162,7 +164,7 @@ class Field {
         if (this.active !== id) return res();
         const k = Math.min(1, (now - start) / dur), e = fn(k);
         goal.forEach((g, i) => { if (!g) return; const c = this.cuts[i], f = from[i];
-          for (const p of ['n', 'x', 'y', 'dx', 'dy']) c[p] = f[p] + (g[p] - f[p]) * e; });
+          for (const p of ['n', 'x', 'y', 'dx', 'dy', 'x1', 'x2']) if (g[p] != null && f[p] != null) c[p] = f[p] + (g[p] - f[p]) * e; });
         this.invalidate();
         if (k < 1) requestAnimationFrame(step); else res();
       };

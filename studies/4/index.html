@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-study="4">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 4 · Split</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../study.css">
+<style>
+/* Layout after Grégory Lallé: a calm fixed column on the left, the work scrolling on the right.
+   One steep cut is the split itself. Three more cross the work side and turn to a new arrangement for each project. */
+#stage{position:sticky;top:0;height:100vh;height:100lvh;margin-bottom:-100vh;margin-bottom:-100lvh;z-index:0}
+.wrap{position:relative;z-index:1;display:grid;grid-template-columns:5fr 7fr}
+.left{position:sticky;top:0;height:100vh;height:100svh;padding:28px var(--pad);display:flex;flex-direction:column;justify-content:space-between}
+.left .h{font-size:clamp(72px,8vw,140px)}
+.left p{font-size:16px;max-width:30ch;margin-top:18px}
+.now{border-top:1px solid var(--ink);padding-top:10px;max-width:340px}
+.now .small{display:block;opacity:.7}
+.now b{display:block;font-family:var(--h);font-weight:400;text-transform:uppercase;font-size:54px;line-height:1;margin-top:6px}
+.now span{font-size:14px}
+.links{display:flex;gap:20px;font-weight:600;font-size:14px}
+.right{padding:22vh 0 40vh}
+.panel{display:block;width:min(64%,520px);margin:0 0 30vh auto;margin-right:12%;background:var(--paper);text-decoration:none;box-shadow:0 0 0 1px var(--ink)}
+.panel:nth-child(even){margin-right:26%}
+.panel .ph{aspect-ratio:4/5}
+.panel .cap{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px}
+.panel .cap b{font-family:var(--h);font-weight:400;text-transform:uppercase;font-size:30px;line-height:1}
+.panel .cap span{font-size:12px;opacity:.75}
+@media (max-width:760px){
+  .wrap{grid-template-columns:1fr}
+  .left{position:relative;height:auto;min-height:72svh;padding:24px var(--pad) 40px}
+  .now{display:none}
+  .right{padding:6vh 0 30vh}
+  .panel,.panel:nth-child(even){width:auto;margin:0 calc(var(--pad) + 14%) 18vh var(--pad)}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="wrap">
+  <aside class="left">
+    <div><h1 class="h">Will<br>Kommor</h1><p>Placeholder line. Interactive media for play and places.</p></div>
+    <div class="now" aria-live="polite"><span class="small">Now showing</span><b id="nowT">Tide Table</b><span id="nowM">Exhibit interactive · 2026</span></div>
+    <div class="links"><a href="#">About</a><a href="#">Contact</a></div>
+  </aside>
+  <main class="right" id="right">
+    <a class="panel" href="#" data-t="Tide Table" data-m="Exhibit interactive · 2026"><div class="ph">Image</div><div class="cap"><b>Tide Table</b><span>01</span></div></a>
+    <a class="panel" href="#" data-t="Night Garden" data-m="Installation · 2025"><div class="ph">Image</div><div class="cap"><b>Night Garden</b><span>02</span></div></a>
+    <a class="panel" href="#" data-t="Paper Orchestra" data-m="Web · 2025"><div class="ph">Image</div><div class="cap"><b>Paper Orchestra</b><span>03</span></div></a>
+    <a class="panel" href="#" data-t="Signal Fires" data-m="Game · 2024"><div class="ph">Image</div><div class="cap"><b>Signal Fires</b><span>04</span></div></a>
+    <a class="panel" href="#" data-t="Lantern Walk" data-m="Event · 2023"><div class="ph">Image</div><div class="cap"><b>Lantern Walk</b><span>05</span></div></a>
+  </main>
+</div>
+<script src="../cuts.js"></script>
+<script src="../bar.js"></script>
+<script>
+// Every cut runs from the top edge to the bottom edge and fills to its right: [x at top, x at bottom].
+// Cut 1 is the split. Cuts 2-4 are each project's own arrangement, crossing on the work side,
+// so the work side steps from yellow at the split to ink at the far edge, with slivers where they cross.
+const SPLIT = { desk: [.44, .41], phone: [.8, .76] };
+const ARR = [
+  [[.55, .78], [.92, .62], [.7, .98]],
+  [[.82, .5], [.6, .9], [.96, .74]],
+  [[.5, .66], [.88, .95], [.72, .56]],
+  [[.74, .86], [.52, .97], [.97, .6]],
+  [[.6, .6], [.95, .7], [.66, .92]],
+];
+const PHONE = [
+  [[.84, .92], [.98, .86], [.9, .99]],
+  [[.94, .82], [.85, .97], [.99, .9]],
+  [[.82, .88], [.96, .99], [.9, .83]],
+  [[.9, .95], [.83, .99], [.99, .85]],
+  [[.86, .86], [.98, .9], [.88, .97]],
+];
+const stage = document.getElementById('stage');
+const field = new Cuts.Field(stage, { cuts: [{}, {}, {}, {}] });
+const phone = () => field.w <= 760;
+const pose = i => { const s = phone() ? SPLIT.phone : SPLIT.desk, a = (phone() ? PHONE : ARR)[i];
+  return [{ x1: s[0], x2: s[1] }, ...a.map(([x1, x2]) => ({ x1, x2 }))]; };
+let cur = 0;
+field.set(pose(0));
+field.on(k => { if (k === 'layout') field.set(pose(cur)); });
+const panels = [...document.querySelectorAll('.panel')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const i = panels.indexOf(e.target); if (i === cur) return; cur = i;
+  document.getElementById('nowT').textContent = e.target.dataset.t;
+  document.getElementById('nowM').textContent = e.target.dataset.m;
+  field.to(pose(i), 1400);
+}), { rootMargin: '-45% 0px -45% 0px' });
+panels.forEach(p => io.observe(p));
+</script>
+</body>
+</html>
