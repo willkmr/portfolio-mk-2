@@ -5,6 +5,7 @@
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 a{color:inherit}
+.proj,.card,.panel{text-decoration:none}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 p{margin:0 0 1em;max-width:60ch}
 .h{font-family:var(--h);font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.88;margin:0}
