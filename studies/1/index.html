@@ -6,7 +6,7 @@
 <title>Study 1 · Prism</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=7">
+<link rel="stylesheet" href="../study.css?v=8">
 <style>
 /* Layout after Adcker: one centred stack of huge type with small notes tucked beside it. */
 #page{min-height:100vh}
@@ -15,7 +15,7 @@
 #hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:40px var(--pad) 18vh}
 #stack{text-align:center;font-size:clamp(64px,min(15vw,19vh),232px);font-size:clamp(64px,min(15vw,19svh),232px);line-height:.92}
 #stack .ln{display:block}
-.h .slot{display:inline-block;width:.62em;height:.62em;vertical-align:.08em;margin:0 .06em}
+.h .slot{font-size:inherit;padding:0;display:inline-block;width:.62em;height:.62em;vertical-align:.08em;margin:0 .06em}
 .note{position:absolute;font-size:13px;font-weight:500;max-width:15ch;line-height:1.35}
 .n1{left:var(--pad);top:30%}.n2{right:var(--pad);top:26%;text-align:right}
 #work{padding:12vh var(--pad) 10vh;color:var(--paper)}
@@ -65,12 +65,12 @@
   <section id="work" class="v v-home on">
     <div class="label small"><span>Selected work</span><span>06</span></div>
     <ul class="rows">
-      <li><a href="#"><span class="n">01</span><span class="t h">Tide Table</span><span class="y">2026</span></a></li>
-      <li><a href="#"><span class="n">02</span><span class="t h">Night Garden</span><span class="y">2025</span></a></li>
-      <li><a href="#"><span class="n">03</span><span class="t h">Paper Orchestra</span><span class="y">2025</span></a></li>
-      <li><a href="#"><span class="n">04</span><span class="t h">Signal Fires</span><span class="y">2024</span></a></li>
-      <li><a href="#"><span class="n">05</span><span class="t h">Lantern Walk</span><span class="y">2023</span></a></li>
-      <li><a href="#"><span class="n">06</span><span class="t h">Small Weathers</span><span class="y">2022</span></a></li>
+      <li><a href="#tide-table" data-go="project"><span class="n">01</span><span class="t h">Tide Table</span><span class="y">2026</span></a></li>
+      <li><a href="#tide-table" data-go="project"><span class="n">02</span><span class="t h">Night Garden</span><span class="y">2025</span></a></li>
+      <li><a href="#tide-table" data-go="project"><span class="n">03</span><span class="t h">Paper Orchestra</span><span class="y">2025</span></a></li>
+      <li><a href="#tide-table" data-go="project"><span class="n">04</span><span class="t h">Signal Fires</span><span class="y">2024</span></a></li>
+      <li><a href="#tide-table" data-go="project"><span class="n">05</span><span class="t h">Lantern Walk</span><span class="y">2023</span></a></li>
+      <li><a href="#tide-table" data-go="project"><span class="n">06</span><span class="t h">Small Weathers</span><span class="y">2022</span></a></li>
     </ul>
     <div class="end" id="end"><p class="h">Say hello</p><a href="#">hello@example.com</a></div>
   </section>
@@ -81,8 +81,8 @@
     <p><a href="#home" data-go="home">← Back to the index</a></p>
   </section>
 </div>
-<script src="../cuts.js?v=7"></script>
-<script src="../bar.js?v=7"></script>
+<script src="../cuts.js?v=8"></script>
+<script src="../bar.js?v=8"></script>
 <script>
 // Four cuts fan out from one point, like light through a prism. Each fills below its line,
 // so the slivers between them step through yellow, coral and teal into ink.
