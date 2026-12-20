@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../study.css?v=12">
 <style>
-/* Four cuts share one point on the top edge, so they make a prismatic wedge: yellow, then the image, then teal, then ink.
-   The middle wedge (depth 2) is not coloured: it is a window onto the project's featured image.
+/* Five cuts share one point on the top edge, so they make a prismatic wedge: yellow, coral, the image, teal, then ink.
+   The middle wedge (depth 3) is not coloured: it is a window onto the project's featured image.
    Index: the wedge is a thin beam down the right side, a peek at the image of the project you point at.
    Project: the beam swings left and opens wide, so the featured image fills a big triangle framed by the slivers. */
 #hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:0 var(--pad) 28px}
@@ -100,14 +100,15 @@ const P = [
   { t: ['Paper', 'Orchestra'], k: 'Web', y: 2025 },
   { t: ['Signal', 'Fires'], k: 'Game', y: 2024 },
 ];
+const R = Cuts.RISO;
 const hero = document.getElementById('hero'), page = document.getElementById('page'), imgs = document.getElementById('imgs');
-const field = new Cuts.Field(hero, { cuts: [0, 1, 2, 3].map(() => ({ x: 0, n: 0 })) });
+const field = new Cuts.Field(hero, { cuts: [0, 1, 2, 3, 4].map(() => ({ x: 0, n: 0 })), colors: [R[0], R[1], R[2], R[2], R[3], R[4]] });
 // A pose: the shared point on the top edge (ax, as a fraction of the width) and where each line
 // meets the bottom edge (t, fractions of the width; below 0 or above 1 means it leaves through a side).
-// Each line fills to its right, so left to right the page steps paper, yellow, image, teal, ink.
+// Each line fills to its right, so left to right the page steps paper, yellow, coral, image, teal, ink.
 const POSE = {
-  home:    { desk: { ax: .8, t: [.69, .705, .755, .77] },  phone: { ax: .9, t: [.76, .775, .83, .845] } },
-  project: { desk: { ax: .6, t: [.1, .16, .96, 1.03] },    phone: { ax: .93, t: [-.8, -.66, .64, .73] } },
+  home:    { desk: { ax: .8, t: [.685, .698, .711, .76, .773] },  phone: { ax: .9, t: [.75, .765, .78, .835, .85] } },
+  project: { desk: { ax: .6, t: [.05, .1, .15, .96, 1.03] },  phone: { ax: .93, t: [-.9, -.8, -.68, .64, .73] } },
 };
 const phone = () => field.w < 640;
 const target = v => POSE[v][phone() ? 'phone' : 'desk'];
@@ -130,7 +131,7 @@ function moveTo(p, dur = 1300, stagger = 70) {
     cur.ax = from.ax + (p.ax - from.ax) * e;
     cur.t = from.t.map((f, i) => f + (p.t[i] - f) * Cuts.ease.inOut(Math.max(0, Math.min(1, (now - t0 - i * stagger) / dur))));
     apply();
-    if (now - t0 < dur + stagger * 3) requestAnimationFrame(step);
+    if (now - t0 < dur + stagger * 4) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
@@ -138,7 +139,7 @@ function moveTo(p, dur = 1300, stagger = 70) {
 field.on(k => {
   if (k === 'layout') { if (!anim || !cur) cur = { ...target(view), t: [...target(view).t] }; apply(); }
   if (k === 'draw' && field.cellList) {
-    let d = ''; for (const c of field.cellList) if (c.d === 2) d += 'M' + c.p.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
+    let d = ''; for (const c of field.cellList) if (c.d === 3) d += 'M' + c.p.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
     imgs.style.clipPath = d ? `path('${d}')` : 'inset(50%)';
   }
 });
@@ -150,7 +151,7 @@ const show = i => { shown = i; imgs.querySelectorAll('i').forEach((el, k) => el.
 // Pointing at a row on the index swaps the image in the beam and opens the beam a little.
 document.querySelectorAll('[data-open]').forEach(a => {
   a.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || view !== 'home') return; show(+a.dataset.open);
-    const b = target('home'); moveTo({ ax: b.ax, t: [b.t[0] - .012, b.t[1] - .012, b.t[2] + .012, b.t[3] + .012] }, 600, 30); });
+    const b = target('home'); moveTo({ ax: b.ax, t: b.t.map((x, k) => x + (k < 3 ? -.012 : .012)) }, 600, 30); });
   a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && view === 'home') moveTo(target('home'), 600, 30); });
 });
 function fill(i) {
@@ -170,7 +171,7 @@ const go = window.go = (v, i) => {
   if (v === 'project') show(i);
   if (was === 'project' && v === 'project') {
     // Project to project: the wedge closes to a sliver, the image changes, and it opens again.
-    const t = target('project'); moveTo({ ax: t.ax, t: [t.t[1] - .02, t.t[1], t.t[1] + .01, t.t[1] + .03] }, 600, 40);
+    const t = target('project'); moveTo({ ax: t.ax, t: [-.04, -.02, 0, .01, .03].map(d => t.t[2] + d) }, 600, 40);
     setTimeout(() => moveTo(t), 650);
   } else moveTo(target(v));
   setTimeout(() => {
