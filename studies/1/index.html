@@ -6,7 +6,7 @@
 <title>Study 1 · Prism</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=8">
+<link rel="stylesheet" href="../study.css?v=9">
 <style>
 /* Layout after Adcker: one centred stack of huge type with small notes tucked beside it. */
 #page{min-height:100vh}
@@ -81,8 +81,8 @@
     <p><a href="#home" data-go="home">← Back to the index</a></p>
   </section>
 </div>
-<script src="../cuts.js?v=8"></script>
-<script src="../bar.js?v=8"></script>
+<script src="../cuts.js?v=9"></script>
+<script src="../bar.js?v=9"></script>
 <script>
 // Four cuts fan out from one point, like light through a prism. Each fills below its line,
 // so the slivers between them step through yellow, coral and teal into ink.
@@ -110,6 +110,7 @@ let pointer = 0, eased = 0;
 field.on(k => { if (k === 'layout') { if (!B) S = { ...target(view) }; pose(0); } });
 field.flip(document.getElementById('stack'), 3);
 field.flip(document.getElementById('ptitle'), 3);
+field.tone(document.querySelectorAll('.top nav'), 3);
 pose(0); field.layout();
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pointer = e.clientX / innerWidth - .5; });
 Cuts.loop(hero, t => { eased += (pointer - eased) * .04; pose(t); field.redraw(); });
