@@ -3,93 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Study 4 · Split</title>
+<title>Study 4 · Spread</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=6">
+<link rel="stylesheet" href="../study.css?v=7">
 <style>
-/* Layout after Grégory Lallé: a calm fixed column on the left, the work scrolling on the right.
-   One steep cut is the split itself. Three more cross the work side and turn to a new arrangement for each project. */
-#stage{position:sticky;top:0;height:100vh;height:100lvh;margin-bottom:-100vh;margin-bottom:-100lvh;z-index:0}
-.wrap{position:relative;z-index:1;display:grid;grid-template-columns:5fr 7fr}
-.left{position:sticky;top:0;height:100vh;height:100svh;padding:28px var(--pad);display:flex;flex-direction:column;justify-content:space-between}
-.left .h{font-size:clamp(72px,8vw,140px)}
-.left p{font-size:16px;max-width:30ch;margin-top:18px}
-.now{border-top:1px solid var(--ink);padding-top:10px;max-width:340px}
-.now .small{display:block;opacity:.7}
-.now b{display:block;font-family:var(--h);font-weight:400;text-transform:uppercase;font-size:54px;line-height:1;margin-top:6px}
-.now span{font-size:14px}
-.links{display:flex;gap:20px;font-weight:600;font-size:14px}
-.right{padding:22vh 0 40vh}
-.panel{display:block;width:min(64%,520px);margin:0 0 22vh auto;margin-right:12%;background:var(--paper);text-decoration:none;box-shadow:0 0 0 1px var(--ink)}
-.panel:nth-child(even){margin-right:26%}
-.panel .ph{aspect-ratio:4/3}
-.panel .cap{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px}
-.panel .cap b{font-family:var(--h);font-weight:400;text-transform:uppercase;font-size:30px;line-height:1}
-.panel .cap span{font-size:12px;opacity:.75}
+/* An editorial two-page spread: one page of words, one page for the work, cuts fanned at the gutter.
+   Turning to the next project turns the cuts over the gutter like a leaf, and the deep page moves to the other side. */
+#page{height:100vh;height:100svh;min-height:560px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto}
+.pg{padding:clamp(20px,3vw,44px);display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+#page[data-img=left] .text{order:2}#page[data-img=left] .pic{order:1}
+.folio{grid-column:1/-1;order:3;display:flex;justify-content:space-between;padding:10px clamp(20px,3vw,44px) 14px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.kicker{margin:0}
+.title{font-size:clamp(90px,11vw,200px);line-height:.84;margin:12px 0 0}
+.lede{font-size:clamp(17px,1.5vw,22px);max-width:30ch;margin:22px 0 0}
+.meta{list-style:none;margin:0;padding:0;font-size:13px;max-width:360px}
+.meta li{display:flex;justify-content:space-between;border-top:1px solid currentColor;padding:7px 0;opacity:.9}
+.turn{display:flex;gap:8px;margin-top:18px}
+.turn button{all:unset;cursor:pointer;font-weight:600;font-size:14px;padding:10px 14px;box-shadow:inset 0 0 0 1px currentColor;min-height:20px}
+.pic{justify-content:center;align-items:center}
+.card{width:min(78%,520px);aspect-ratio:4/5;background-color:var(--paper);box-shadow:0 0 0 1px var(--ink)}
+.cap{font-size:12px;margin:12px 0 0;width:min(78%,520px)}
+.swap{transition:opacity .25s ease}.swap.out{opacity:0}
 @media (max-width:760px){
-  .wrap{grid-template-columns:1fr}
-  .left{position:relative;height:auto;min-height:56svh;padding:24px var(--pad) 40px}
-  .now{display:none}
-  .right{padding:6vh 0 30vh}
-  .panel,.panel:nth-child(even){width:auto;margin:0 calc(var(--pad) + 14%) 18vh var(--pad)}
+  #page{grid-template-columns:1fr;grid-template-rows:1fr 1fr auto}
+  #page[data-img=left] .text{order:2}#page[data-img=left] .pic{order:1}
+  .title{font-size:19vw}.lede{font-size:16px;margin-top:12px}.meta{display:none}
+  .pg{padding:18px 20px}
+  .card{width:auto;height:72%;aspect-ratio:4/5}.cap{width:auto}
 }
 </style>
 </head>
 <body>
-<div id="stage"></div>
-<div class="wrap">
-  <aside class="left">
-    <div><h1 class="h">Will<br>Kommor</h1><p>Placeholder line. Interactive media for play and places.</p></div>
-    <div class="now" aria-live="polite"><span class="small">Now showing</span><b id="nowT">Tide Table</b><span id="nowM">Exhibit interactive · 2026</span></div>
-    <div class="links"><a href="#">About</a><a href="#">Contact</a></div>
-  </aside>
-  <main class="right" id="right">
-    <a class="panel" href="#" data-t="Tide Table" data-m="Exhibit interactive · 2026"><div class="ph">Image</div><div class="cap"><b>Tide Table</b><span>01</span></div></a>
-    <a class="panel" href="#" data-t="Night Garden" data-m="Installation · 2025"><div class="ph">Image</div><div class="cap"><b>Night Garden</b><span>02</span></div></a>
-    <a class="panel" href="#" data-t="Paper Orchestra" data-m="Web · 2025"><div class="ph">Image</div><div class="cap"><b>Paper Orchestra</b><span>03</span></div></a>
-    <a class="panel" href="#" data-t="Signal Fires" data-m="Game · 2024"><div class="ph">Image</div><div class="cap"><b>Signal Fires</b><span>04</span></div></a>
-    <a class="panel" href="#" data-t="Lantern Walk" data-m="Event · 2023"><div class="ph">Image</div><div class="cap"><b>Lantern Walk</b><span>05</span></div></a>
-  </main>
-</div>
-<script src="../cuts.js?v=6"></script>
-<script src="../bar.js?v=6"></script>
+<main id="page" class="field" data-img="right">
+  <section class="pg text">
+    <div class="swap">
+      <p class="small kicker" id="kick">Project 01 · Exhibit interactive</p>
+      <h1 class="h title" id="title">Tide<br>Table</h1>
+      <p class="lede" id="lede">Placeholder summary. A table-sized interactive where visitors pull the tide in and out.</p>
+    </div>
+    <div>
+      <ul class="meta swap" id="meta"><li><span>Year</span><span>2026</span></li><li><span>Role</span><span>Design, code</span></li><li><span>Place</span><span>Placeholder museum</span></li></ul>
+      <div class="turn"><button type="button" data-turn="-1">← Previous</button><button type="button" data-turn="1">Next spread →</button></div>
+    </div>
+  </section>
+  <section class="pg pic">
+    <div class="card ph swap" id="card">Image</div>
+    <p class="cap swap" id="cap">Fig. 1 · Placeholder caption for the main image.</p>
+  </section>
+  <footer class="folio"><span id="f1">Will Kommor</span><span id="f2">01 / 03</span></footer>
+</main>
+<script src="../cuts.js?v=7"></script>
+<script src="../bar.js?v=7"></script>
 <script>
-// Every cut runs from the top edge to the bottom edge and fills to its right: [x at top, x at bottom].
-// Cut 1 is the split. Cuts 2-4 are each project's own arrangement, crossing on the work side,
-// so the work side steps from yellow at the split to ink at the far edge, with slivers where they cross.
-const SPLIT = { desk: [.44, .41], phone: [.8, .76] };
-const ARR = [
-  [[.55, .78], [.92, .62], [.7, .98]],
-  [[.82, .5], [.6, .9], [.96, .74]],
-  [[.5, .66], [.88, .95], [.72, .56]],
-  [[.74, .86], [.52, .97], [.97, .6]],
-  [[.6, .6], [.95, .7], [.66, .92]],
+const SPREADS = [
+  { k: 'Project 01 · Exhibit interactive', t: 'Tide<br>Table', l: 'Placeholder summary. A table-sized interactive where visitors pull the tide in and out.', y: '2026', c: 'Fig. 1 · Placeholder caption for the main image.' },
+  { k: 'Project 02 · Installation', t: 'Night<br>Garden', l: 'Placeholder summary. A dark room of paper flowers that open when someone sings to them.', y: '2025', c: 'Fig. 2 · Placeholder caption for the main image.' },
+  { k: 'Project 03 · Web', t: 'Paper<br>Orchestra', l: 'Placeholder summary. A browser toy where folded paper shapes play a small score together.', y: '2025', c: 'Fig. 3 · Placeholder caption for the main image.' },
 ];
-const PHONE = [
-  [[.84, .92], [.98, .86], [.9, .99]],
-  [[.94, .82], [.85, .97], [.99, .9]],
-  [[.82, .88], [.96, .99], [.9, .83]],
-  [[.9, .95], [.83, .99], [.99, .85]],
-  [[.86, .86], [.98, .9], [.88, .97]],
-];
-const stage = document.getElementById('stage');
-const field = new Cuts.Field(stage, { cuts: [{}, {}, {}, {}] });
+// Four cuts fan out from the bottom of the gutter (on phones, from the left end of the fold).
+// Their fill faces the picture page, so it steps through yellow, coral and teal into ink.
+// Turning a spread rotates every cut half a turn about that point; halfway through, the whole spread is under the fill.
+const page = document.getElementById('page');
+const field = new Cuts.Field(page, { cuts: [{}, {}, {}, {}] });
 const phone = () => field.w <= 760;
-const pose = i => { const s = phone() ? SPLIT.phone : SPLIT.desk, a = (phone() ? PHONE : ARR)[i];
-  return [{ x1: s[0], x2: s[1] }, ...a.map(([x1, x2]) => ({ x1, x2 }))]; };
-let cur = 0;
-field.set(pose(0));
-field.on(k => { if (k === 'layout') field.set(pose(cur)); });
-const panels = [...document.querySelectorAll('.panel')];
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return;
-  const i = panels.indexOf(e.target); if (i === cur) return; cur = i;
-  document.getElementById('nowT').textContent = e.target.dataset.t;
-  document.getElementById('nowM').textContent = e.target.dataset.m;
-  field.to(pose(i), 1400);
-}), { rootMargin: '-45% 0px -45% 0px' });
-panels.forEach(p => io.observe(p));
+let idx = 0, busy = false;
+const fold = () => phone() ? { px: 0, py: field.h * .48 } : { px: field.w / 2, py: field.h };
+const N0 = () => phone() ? 90 : 0;                          // fill toward the far page
+const far = i => N0() - 3 + i * 2.4, near = i => N0() - 177 - i * 2.4;
+const pose = side => field.cuts.map((c, i) => ({ ...fold(), n: side === 'far' ? far(i) : near(i), exact: true }));
+const side = () => idx % 2 ? 'near' : 'far';
+field.set(pose(side()));
+field.on(k => { if (k === 'layout' && !busy) field.set(pose(side())); });
+field.tone(document.querySelectorAll('#kick,#title,#lede,#meta,.turn,#cap,#f1,#f2'), 3);
+const fill = () => { const s = SPREADS[idx];
+  document.getElementById('kick').textContent = s.k; document.getElementById('title').innerHTML = s.t;
+  document.getElementById('lede').textContent = s.l; document.querySelector('#meta li span+span').textContent = s.y;
+  document.getElementById('cap').textContent = s.c; document.getElementById('f2').textContent = `0${idx + 1} / 0${SPREADS.length}`; };
+const go = window.go = (to) => {
+  if (busy || to === idx || to < 0 || to >= SPREADS.length) return;
+  busy = true; const from = side(); idx = to; const goal = side();
+  const swaps = document.querySelectorAll('.swap'); swaps.forEach(e => e.classList.add('out'));
+  // Halfway through the turn, when the fill covers the spread, swap the words and the page sides.
+  setTimeout(() => { fill(); page.dataset.img = goal === 'far' ? (phone() ? 'right' : 'right') : 'left'; field.measure(); swaps.forEach(e => e.classList.remove('out')); }, 760);
+  field.to(pose(goal), 1300, Cuts.ease.inOut, 70).then(() => { busy = false; field.measure(); field.applyTones(); });
+};
+document.querySelectorAll('[data-turn]').forEach(b => b.onclick = () => go(idx + +b.dataset.turn));
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(idx + 1); if (e.key === 'ArrowLeft') go(idx - 1); });
+// Measure tones again whenever the page sides swap or text changes size.
+new ResizeObserver(() => field.measure()).observe(page);
 </script>
 </body>
 </html>

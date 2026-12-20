@@ -152,21 +152,24 @@ class Field {
     }
   }
   on(f) { this.hooks.push(f); return this; }
-  // Tween cuts to targets: [{n, x, y}, ...] (undefined entries are left alone).
-  to(targets, dur = 1100, fn = ease.inOut) {
-    if (REDUCED) dur = 1;
+  // Tween cuts to targets: [{n, x, y, px, py, x1, x2}, ...] (undefined entries are left alone).
+  // stagger (ms) starts each cut a little after the one before it.
+  to(targets, dur = 1100, fn = ease.inOut, stagger = 0) {
+    if (REDUCED) { dur = 1; stagger = 0; }
+    const P = ['n', 'x', 'y', 'dx', 'dy', 'x1', 'x2', 'px', 'py'];
     const start = performance.now();
-    const from = this.cuts.map(c => ({ n: c.n, x: c.x, y: c.y, dx: c.dx || 0, dy: c.dy || 0, x1: c.x1, x2: c.x2 }));
-    const goal = targets.map((t, i) => t && { ...from[i], ...t, n: t.n != null ? shortest(from[i].n, t.n) : from[i].n });
+    const from = this.cuts.map(c => { const o = {}; P.forEach(p => o[p] = c[p]); return o; });
+    const goal = targets.map((t, i) => t && { ...from[i], ...t, n: t.n == null ? from[i].n : t.exact ? t.n : shortest(from[i].n, t.n) });
     const id = Symbol(); this.active = id;
+    const total = dur + stagger * (targets.length - 1);
     return new Promise(res => {
       const step = now => {
         if (this.active !== id) return res();
-        const k = Math.min(1, (now - start) / dur), e = fn(k);
         goal.forEach((g, i) => { if (!g) return; const c = this.cuts[i], f = from[i];
-          for (const p of ['n', 'x', 'y', 'dx', 'dy', 'x1', 'x2']) if (g[p] != null && f[p] != null) c[p] = f[p] + (g[p] - f[p]) * e; });
+          const k = Math.max(0, Math.min(1, (now - start - i * stagger) / dur)), e = fn(k);
+          for (const p of P) if (g[p] != null && f[p] != null) c[p] = f[p] + (g[p] - f[p]) * e; });
         this.invalidate();
-        if (k < 1) requestAnimationFrame(step); else res();
+        if (now - start < total) requestAnimationFrame(step); else res();
       };
       requestAnimationFrame(step);
     });

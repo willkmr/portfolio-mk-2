@@ -3,70 +3,103 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Study 5 · Covers</title>
+<title>Study 5 · Windows</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=6">
+<link rel="stylesheet" href="../study.css?v=7">
 <style>
-/* Layout after the card-grid portfolios (Two26, Lama Lama): an index of project cards on a calm page.
-   Each card's cover is made of four cuts, its own arrangement of the full palette, until real images are cleared.
-   Point at a card (or scroll it into the middle on a phone) and its cuts turn to a second arrangement. */
-header{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;padding:110px var(--pad) 56px;align-items:end}
-header .h{grid-column:1/8;font-size:clamp(80px,12vw,200px)}
-header p{grid-column:9/13;font-size:16px;margin:0}
-.filters{display:flex;gap:18px;padding:0 var(--pad) 14px;font-size:13px;font-weight:600;border-bottom:1px solid var(--ink);margin:0 var(--pad);padding-left:0;padding-right:0}
-.filters span{opacity:.5}.filters span:first-child{opacity:1}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:56px 24px;padding:28px var(--pad) 120px}
-.card{text-decoration:none;display:block}
-.card:nth-child(3n+2){margin-top:72px}
-.cover{aspect-ratio:4/5;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(27,26,46,.15)}
-.cover .no{position:absolute;left:12px;top:8px;font-family:var(--h);font-size:64px;line-height:1;z-index:2}
-.cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:12px;border-bottom:1px solid rgba(27,26,46,.3);padding-bottom:10px}
-.cap b{font-family:var(--h);font-weight:400;text-transform:uppercase;font-size:34px;line-height:1}
-.cap span{font-size:13px;opacity:.75;text-align:right}
-@media (max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.card:nth-child(3n+2){margin-top:0}.card:nth-child(even){margin-top:56px}}
-@media (max-width:560px){header{grid-template-columns:1fr;padding-top:80px}header .h,header p{grid-column:1}.cards{grid-template-columns:1fr}.card:nth-child(even){margin-top:0}}
+/* A bento grid that stays put. The cuts run under the whole grid, edge to edge,
+   but only show through the tiles that are open (windows). The rest are solid paper and hold the reading.
+   Switching between Work and About opens different tiles and turns the cuts underneath. */
+body{padding:clamp(10px,1.4vw,18px)}
+#grid{--g:12px;height:calc(100svh - 2 * clamp(10px,1.4vw,18px));min-height:600px;display:grid;gap:var(--g);
+  grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr 1fr;
+  grid-template-areas:"a a b c" "d e e c" "d f g g"}
+.t{position:relative;padding:16px;display:flex;flex-direction:column;justify-content:space-between;min-height:0;overflow:hidden;
+  background-color:var(--paper);box-shadow:0 0 0 calc(var(--g) / 2 + 1px) var(--paper),inset 0 0 0 1px rgba(27,26,46,.18);transition:background-color .7s ease}
+.t.open{background-color:transparent;box-shadow:0 0 0 calc(var(--g) / 2 + 1px) var(--paper)}
+.ta{grid-area:a}.tb{grid-area:b}.tc{grid-area:c}.td{grid-area:d}.te{grid-area:e}.tf{grid-area:f}.tg{grid-area:g}
+.c{transition:opacity .35s ease;display:flex;flex-direction:column;justify-content:space-between;height:100%}
+.c[hidden]{display:none}.fading .c{opacity:0}
+.big{font-size:clamp(64px,7.6vw,130px);line-height:.86}
+.mid{font-size:clamp(34px,3.2vw,52px);line-height:.92}
+.sm{font-size:13px;margin:0}
+.tabs{display:flex;gap:6px}
+.tabs button{all:unset;cursor:pointer;font-weight:600;font-size:14px;padding:8px 12px;box-shadow:inset 0 0 0 1px currentColor}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.list{list-style:none;margin:0;padding:0;font-size:14px}
+.list li{display:flex;justify-content:space-between;border-top:1px solid rgba(27,26,46,.25);padding:6px 0}
+@media (max-width:760px){
+  #grid{height:auto;min-height:0;grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:minmax(150px,auto);
+    grid-template-areas:"a a" "b b" "c d" "e e" "f g"}
+  .ta{min-height:200px}.tb{min-height:0}.big{font-size:18vw}.mid{font-size:34px}
+}
 </style>
 </head>
 <body>
-<header><h1 class="h">Selected<br>work</h1><p>Placeholder line. Six projects, 2021–2026. Covers are made of cuts until the real images are ready.</p></header>
-<div class="filters"><span>All</span><span>Exhibits</span><span>Games</span><span>Web</span></div>
-<main class="cards" id="cards"></main>
-<script src="../cuts.js?v=6"></script>
-<script src="../bar.js?v=6"></script>
+<main id="grid" class="field">
+  <div class="t ta" data-open="about">
+    <div class="c" data-v="work"><span class="sm">Portfolio · placeholder content</span><h1 class="h big">Will<br>Kommor</h1></div>
+    <div class="c" data-v="about" hidden><span class="sm tone">About</span><h1 class="h big tone">Will<br>Kommor</h1></div>
+  </div>
+  <div class="t tb">
+    <div class="c" data-v="work"><p class="sm">Interactive media for play and places.</p><div class="tabs"><button data-tab="work" aria-selected="true">Work</button><button data-tab="about" aria-selected="false">About</button></div></div>
+    <div class="c" data-v="about" hidden><p class="sm">Placeholder bio, short. A generalist who builds things people play with.</p><div class="tabs"><button data-tab="work" aria-selected="false">Work</button><button data-tab="about" aria-selected="true">About</button></div></div>
+  </div>
+  <div class="t tc" data-open="work">
+    <div class="c" data-v="work"><span class="sm tone">01 · Exhibit · 2026</span><b class="h mid tone">Tide Table</b></div>
+    <div class="c" data-v="about" hidden><span class="sm">Background</span><ul class="list"><li><span>Theatre</span><span>Then</span></li><li><span>Live music</span><span>Then</span></li><li><span>Escape rooms</span><span>Then</span></li><li><span>Interactive</span><span>Now</span></li></ul></div>
+  </div>
+  <div class="t td" data-open="work">
+    <div class="c" data-v="work"><span class="sm tone">02 · Installation · 2025</span><b class="h mid tone">Night Garden</b></div>
+    <div class="c" data-v="about" hidden><span class="sm">Tools</span><ul class="list"><li><span>Code</span><span>Daily</span></li><li><span>Motion</span><span>Often</span></li><li><span>Sound</span><span>Sometimes</span></li></ul></div>
+  </div>
+  <div class="t te" data-open="work about">
+    <div class="c" data-v="work"><span class="sm tone">03 · Web · 2025</span><b class="h mid tone">Paper Orchestra</b></div>
+    <div class="c" data-v="about" hidden><span class="sm tone">Now</span><b class="h mid tone">Richmond, VA</b></div>
+  </div>
+  <div class="t tf" data-open="about">
+    <div class="c" data-v="work"><span class="sm">More</span><b class="h mid">+3 projects</b></div>
+    <div class="c" data-v="about" hidden><span class="sm tone">Say hello</span><b class="h mid tone">Email</b></div>
+  </div>
+  <div class="t tg" data-open="work">
+    <div class="c" data-v="work"><span class="sm tone">04 · Game · 2024</span><b class="h mid tone">Signal Fires</b></div>
+    <div class="c" data-v="about" hidden><div class="row"><span class="sm">Elsewhere</span><span class="sm">Instagram · LinkedIn · CV</span></div><b class="h mid">hello@example.com</b></div>
+  </div>
+</main>
+<script src="../cuts.js?v=7"></script>
+<script src="../bar.js?v=7"></script>
 <script>
-// Each project: four cuts as [x, y, n] (pivot as fractions of the cover, n = the way the fill faces),
-// a rest arrangement and a turned one. All four face roughly the same way, so the cover steps
-// from page colour through yellow, coral and teal to ink. The number sits in the corner that stays page colour.
-const P = [
-  ['Tide Table', 'Exhibit · 2026',      [[.3, 1, -60], [.7, .4, 20], [.5, .7, -20], [.9, .9, 40]],  [-25, 30, -15, 20]],
-  ['Night Garden', 'Installation · 2025', [[1, .2, 150], [.4, .9, 70], [.6, .5, 100], [.2, .7, 120]], [20, -25, 30, -15]],
-  ['Paper Orchestra', 'Web · 2025',     [[.5, .3, 80], [.8, .5, 110], [.2, .6, 60], [.6, .8, 95]],   [-12, 14, -18, 10]],
-  ['Signal Fires', 'Game · 2024',       [[.6, 0, 30], [1, .6, 160], [.4, .6, 50], [.8, .9, 120]],    [30, -20, 15, -35]],
-  ['Lantern Walk', 'Event · 2023',      [[.2, .4, 40], [.55, .55, 25], [.75, .3, 55], [.6, .85, 10]],[ -20, 25, -10, 15]],
-  ['Small Weathers', 'Web · 2022',      [[0, .8, -30], [.5, .6, -50], [.9, .2, -10], [.7, .9, -70]], [25, -15, 35, -20]],
-];
-const cards = document.getElementById('cards');
-const fields = P.map(([t, m, cuts, turn], i) => {
-  const a = document.createElement('a'); a.className = 'card'; a.href = '#';
-  a.innerHTML = `<div class="cover"><span class="no">0${i + 1}</span></div><div class="cap"><b>${t}</b><span>${m}</span></div>`;
-  cards.appendChild(a);
-  const rest = cuts.map(([x, y, n]) => ({ x, y, n }));
-  const turned = cuts.map(([x, y, n], k) => ({ x, y, n: n + turn[k] }));
-  const f = new Cuts.Field(a.querySelector('.cover'), { cuts: rest.map(c => ({ ...c })) });
-  f.tone([a.querySelector('.no')], 3);
-  f.rest = rest; f.turned = turned; f.card = a;
-  a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') f.to(f.turned, 900); });
-  a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') f.to(f.rest, 900); });
-  return f;
-});
-// Touch screens: the card in the middle of the screen turns.
-if (!matchMedia('(hover: hover)').matches || Cuts.Q.has('touch')) {
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    const f = fields.find(x => x.card === e.target); f.to(e.isIntersecting ? f.turned : f.rest, 900);
-  }), { rootMargin: '-40% 0px -40% 0px' });
-  fields.forEach(f => io.observe(f.card));
-}
+// Four cuts under the whole grid; [x, y, n] with x, y as fractions of the grid and n the way the fill faces.
+// Work faces the fill toward the lower right, About toward the upper left, so different tiles go deep.
+const POSE = {
+  work:  { desk: [[.3, 0, 35], [.62, .2, 60], [.5, .6, 15], [.8, .55, 75]],   phone: [[.4, .1, 70], [.6, .35, 95], [.3, .55, 60], [.7, .75, 105]] },
+  about: { desk: [[.7, 1, 215], [.4, .8, 240], [.5, .4, 195], [.2, .45, 255]], phone: [[.6, .9, 250], [.4, .65, 275], [.7, .45, 240], [.3, .25, 285]] },
+};
+const grid = document.getElementById('grid');
+const field = new Cuts.Field(grid, { cuts: [{}, {}, {}, {}] });
+const phone = () => field.w <= 760;
+let view = 'work';
+const pose = v => POSE[v][phone() ? 'phone' : 'desk'].map(([x, y, n]) => ({ x, y, n }));
+const openTiles = v => document.querySelectorAll('.t').forEach(t => t.classList.toggle('open', (t.dataset.open || '').split(' ').includes(v)));
+field.set(pose(view)); openTiles(view);
+field.on(k => { if (k === 'layout') field.set(pose(view)); });
+const tones = () => { field.tones = []; field.tone(document.querySelectorAll(`.c[data-v=${view}] .tone`), 3); };
+tones();
+const go = window.go = v => {
+  if (typeof v === 'number') v = ['work', 'about'][v];
+  if (v === view) return; view = v;
+  grid.classList.add('fading');
+  openTiles(v);
+  field.to(pose(v), 1400, Cuts.ease.inOut, 80);
+  setTimeout(() => {
+    document.querySelectorAll('.c').forEach(c => c.hidden = c.dataset.v !== v);
+    document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === v));
+    tones(); grid.classList.remove('fading');
+  }, 380);
+};
+grid.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
 </script>
 </body>
 </html>

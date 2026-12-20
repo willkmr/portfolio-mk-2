@@ -6,7 +6,7 @@
 <title>Study 1 · Prism</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=6">
+<link rel="stylesheet" href="../study.css?v=7">
 <style>
 /* Layout after Adcker: one centred stack of huge type with small notes tucked beside it. */
 #page{min-height:100vh}
@@ -27,7 +27,20 @@
 .end{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-top:12vh;flex-wrap:wrap}
 .end .h{font-size:clamp(56px,9vw,140px)}
 .end a{font-weight:600}
+.v{transition:opacity .3s ease}.v:not(.on){display:none}.fading .v{opacity:0}
+.v-project.on{display:block}
+#hero .v-project{max-width:56%}
+.kicker{margin:0 0 18px}
+#ptitle{font-size:clamp(110px,22vw,340px);line-height:.84;text-align:left}
+#ptitle .ln{display:block}
+.plede{font-size:clamp(18px,1.6vw,24px);max-width:34ch;margin-top:26px}
+#pbody{padding:8vh var(--pad) 16vh;max-width:calc(56% + var(--pad))}
+#pbody .pimg{aspect-ratio:16/10;margin-bottom:40px;background-color:var(--paper)}
+#pbody .h{font-size:44px;margin:0 0 10px}
+.top a{text-decoration:none}
 @media (max-width:640px){
+  #hero .v-project,#pbody{max-width:72%}
+  #ptitle{font-size:30vw}
   #stack{font-size:20.5vw}
   .note.n1{position:static;margin:26px auto 0;text-align:center;max-width:26ch}.n2{display:none}
   .rows a{grid-template-columns:28px 1fr auto}.rows .t{text-align:left}
@@ -36,13 +49,20 @@
 </head>
 <body>
 <div id="page" class="field">
-  <header class="top"><span>Will Kommor</span><nav><a href="#work">Work</a><a href="#end">Contact</a></nav></header>
+  <header class="top"><a href="#home" data-go="home">Will Kommor</a><nav><a href="#home" data-go="home">Index</a><a href="#tide-table" data-go="project">Tide Table</a></nav></header>
   <section id="hero">
+    <div class="v v-home on">
     <h1 class="h" id="stack"><span class="ln">Interactive</span><span class="ln">( <span class="slot ph"></span> ) media</span><span class="ln">for play</span><span class="ln">and places</span></h1>
     <p class="note n1">Designer and developer. Placeholder copy for the study.</p>
     <p class="note n2">Showreel 2019–2026, coming soon.</p>
+    </div>
+    <div class="v v-project">
+      <p class="small kicker">Project 01 · Exhibit interactive · 2026</p>
+      <h1 class="h" id="ptitle"><span class="ln">Tide</span><span class="ln">Table</span></h1>
+      <p class="plede">Placeholder summary. A table-sized interactive where visitors pull the tide in and out and watch the shoreline answer.</p>
+    </div>
   </section>
-  <section id="work">
+  <section id="work" class="v v-home on">
     <div class="label small"><span>Selected work</span><span>06</span></div>
     <ul class="rows">
       <li><a href="#"><span class="n">01</span><span class="t h">Tide Table</span><span class="y">2026</span></a></li>
@@ -54,27 +74,60 @@
     </ul>
     <div class="end" id="end"><p class="h">Say hello</p><a href="#">hello@example.com</a></div>
   </section>
+  <section id="pbody" class="v v-project">
+    <div class="ph pimg">Image</div>
+    <h2 class="h">The idea</h2><p>Placeholder paragraph about the brief and the room the piece lived in. Two or three sentences at most.</p>
+    <h2 class="h">The build</h2><p>Placeholder paragraph about how it was made and what was hard. Two or three sentences at most.</p>
+    <p><a href="#home" data-go="home">← Back to the index</a></p>
+  </section>
 </div>
-<script src="../cuts.js?v=6"></script>
-<script src="../bar.js?v=6"></script>
+<script src="../cuts.js?v=7"></script>
+<script src="../bar.js?v=7"></script>
 <script>
-// Four cuts fan out from one point on the left edge, like light through a prism.
-// Each one fills below its line, so the slivers between them step through yellow, coral and teal into ink.
+// Four cuts fan out from one point, like light through a prism. Each fills below its line,
+// so the slivers between them step through yellow, coral and teal into ink.
+// Index: the fan opens from the left edge under the headline, and the ink below holds the work list.
+// Project: the fan swings up to stand on the bottom edge, so the slivers become a column beside the text.
 const page = document.getElementById('page'), hero = document.getElementById('hero');
 const field = new Cuts.Field(page, { cuts: [0, 1, 2, 3].map(() => ({ x: 0, n: 80 })) });
-let pointer = 0, eased = 0;
-const pose = t => {
-  const phone = field.w < 640;
-  const base = phone ? -24 : -15, spread = (phone ? 4.6 : 2.6) + Math.sin(t * .45) * (phone ? 1.2 : .9);
-  const tilt = Math.sin(t * .23) * 1.6 + eased * 3;
-  const py = hero.offsetTop + hero.offsetHeight * (phone ? .84 : .8);
-  field.cuts.forEach((c, i) => { c.px = -2; c.py = py; c.n = base + tilt + i * spread + 90; });
+// px, py: the pivot as fractions of the first screen. base: angle of the first line (degrees). spread: gap between lines.
+const POSE = {
+  home:    { desk: { px: 0, py: .8, base: -15, spread: 2.6 }, phone: { px: 0, py: .84, base: -24, spread: 4.6 } },
+  project: { desk: { px: .6, py: 1, base: -104, spread: 3.2 }, phone: { px: .76, py: 1, base: -100, spread: 2.6 } },
 };
-field.on(k => { if (k === 'layout') pose(0); });
+let view = 'home', S = null, A = null, B = null, t0 = 0;
+const phone = () => field.w < 640;
+const target = v => POSE[v][phone() ? 'phone' : 'desk'];
+const pose = t => {
+  if (B) { const k = Math.min(1, (performance.now() - t0) / 1400), e = Cuts.ease.inOut(k);
+    S = {}; for (const p in B) S[p] = A[p] + (B[p] - A[p]) * e; if (k >= 1) { A = B = null; } }
+  if (!S) S = { ...target(view) };
+  const breathe = Math.sin(t * .45) * (phone() ? 1.2 : .9), tilt = Math.sin(t * .23) * 1.6 + eased * 3;
+  const h = hero.offsetHeight;
+  field.cuts.forEach((c, i) => { c.px = S.px * field.w - 2 * (S.px === 0); c.py = hero.offsetTop + h * S.py; c.n = S.base + tilt + i * (S.spread + breathe) + 90; });
+};
+let pointer = 0, eased = 0;
+field.on(k => { if (k === 'layout') { if (!B) S = { ...target(view) }; pose(0); } });
 field.flip(document.getElementById('stack'), 3);
+field.flip(document.getElementById('ptitle'), 3);
 pose(0); field.layout();
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pointer = e.clientX / innerWidth - .5; });
 Cuts.loop(hero, t => { eased += (pointer - eased) * .04; pose(t); field.redraw(); });
+// Switching views: fade the words, swap them at the top of the page, and swing the fan to the new pose.
+const go = window.go = v => {
+  if (typeof v === 'number') v = ['home', 'project'][v];
+  if (v === view) return; view = v;
+  page.classList.add('fading');
+  setTimeout(() => {
+    scrollTo(0, 0);
+    document.querySelectorAll('.v').forEach(el => el.classList.toggle('on', el.classList.contains('v-' + v)));
+    field.measure();
+    A = { ...S }; B = { ...target(v) }; t0 = performance.now();
+    if (Cuts.REDUCED) { A = B = null; S = { ...target(v) }; pose(0); field.redraw(); }
+    requestAnimationFrame(() => page.classList.remove('fading'));
+  }, 300);
+};
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); } });
 </script>
 </body>
 </html>

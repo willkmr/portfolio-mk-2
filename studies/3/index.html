@@ -6,7 +6,7 @@
 <title>Study 3 · Chapters</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=6">
+<link rel="stylesheet" href="../study.css?v=7">
 <style>
 /* Layout after Mosby's Files: the page is a stack of chapters, each one a full band of colour.
    Every chapter starts with a cut, so the page goes one step deeper down the palette per chapter.
@@ -30,7 +30,15 @@
 .facts{grid-column:9/13;font-size:14px;list-style:none;margin:0;padding:0}
 .facts li{display:flex;justify-content:space-between;border-top:1px solid rgba(243,239,230,.35);padding:8px 0}
 .mail{font-size:clamp(56px,10vw,170px)}
+.v{transition:opacity .3s ease}.v:not(.on){display:none}.fading .v{opacity:0}
+#proj{padding:120px var(--pad) 160px;max-width:calc(60% + var(--pad))}
+#proj .h{font-size:clamp(100px,15vw,240px);line-height:.84}
+#proj h2.h{font-size:44px;margin:40px 0 10px}
+#proj .kicker{margin:24px 0 14px}
+#proj .lede{font-size:clamp(18px,1.6vw,24px);max-width:34ch;margin-top:24px}
+#proj .pimg{aspect-ratio:16/10;margin-top:40px;background-color:var(--paper)}
 @media (max-width:760px){
+  #proj{max-width:76%}#proj .h{font-size:28vw}
   .ch{padding:110px var(--pad) 110px;min-height:0}
   .head{grid-template-columns:1fr auto}.head .no{grid-column:1;grid-row:1}.head .tag{grid-column:2;grid-row:1}.head .h{grid-column:1/-1;grid-row:2}
   .proj,.thread,.bio,.facts{grid-column:1/-1}
@@ -39,6 +47,7 @@
 </head>
 <body>
 <main id="page" class="field">
+  <div class="v v-chapters on">
   <section class="ch intro" id="c0">
     <h1 class="h">Will<br>Kommor</h1>
     <p>Placeholder line. Interactive media for play and places, told in four chapters.</p>
@@ -46,7 +55,7 @@
   <section class="ch" id="c1">
     <div class="head"><span class="no">01</span><h2 class="h">Work</h2><span class="tag">2022–2026</span></div>
     <div class="grid">
-      <a class="proj" href="#"><div class="ph">Image</div><b>Tide Table</b><span>Exhibit interactive · 2026</span></a>
+      <a class="proj" href="#tide-table" data-go="project"><div class="ph">Image</div><b>Tide Table</b><span>Exhibit interactive · 2026</span></a>
       <a class="proj" href="#"><div class="ph">Image</div><b>Night Garden</b><span>Installation · 2025</span></a>
     </div>
   </section>
@@ -70,28 +79,61 @@
     <div class="head"><span class="no">04</span><h2 class="h">Contact</h2><span class="tag">Open to work</span></div>
     <p class="h mail">Say hello</p><p>hello@example.com</p>
   </section>
+  </div>
+  <article class="v v-project" id="proj">
+    <p class="small"><a href="#" data-go="chapters">← Chapters</a></p>
+    <p class="small kicker">01 Work · Exhibit interactive · 2026</p>
+    <h1 class="h">Tide<br>Table</h1>
+    <p class="lede">Placeholder summary. A table-sized interactive where visitors pull the tide in and out and watch the shoreline answer.</p>
+    <div class="ph pimg">Image</div>
+    <h2 class="h">The idea</h2><p>Placeholder paragraph about the brief and the room the piece lived in. Two or three sentences at most.</p>
+    <h2 class="h">The build</h2><p>Placeholder paragraph about how it was made and what was hard. Two or three sentences at most.</p>
+    <div class="ph pimg">Image</div>
+    <p><a href="#" data-go="chapters">← Back to the chapters</a></p>
+  </article>
 </main>
-<script src="../cuts.js?v=6"></script>
-<script src="../bar.js?v=6"></script>
+<script src="../cuts.js?v=7"></script>
+<script src="../bar.js?v=7"></script>
 <script>
+// Chapters: each chapter starts with a cut that fills everything below it, so the page goes one colour deeper per chapter.
+// A seam leans while it is low on the screen and levels out as it reaches the top.
+// Project: the same four cuts swing upright and stand side by side, a column of slivers beside the case study.
 const page = document.getElementById('page');
 const seams = [1, 2, 3, 4].map(i => document.getElementById('c' + i));
-const lean = [6, -7, 5, -6];            // how far each seam leans while it is low on the screen (degrees)
+const lean = [6, -7, 5, -6];
 const field = new Cuts.Field(page, { cuts: seams.map(() => ({ n: 90 })) });
-const place = () => {
+let view = 'chapters', moving = false;
+const chapterPose = () => {
   const vh = innerHeight, phone = field.w < 760;
-  seams.forEach((s, i) => {
-    const top = s.offsetTop, onScreen = top - scrollY;          // seam position in the viewport
-    const k = Math.max(0, Math.min(1, onScreen / vh));            // 1 at the bottom of the screen, 0 at the top
-    const c = field.cuts[i];
-    c.px = field.w * (i % 2 ? .3 : .7); c.py = top;
-    c.n = 90 + lean[i] * (phone ? 1.6 : 1) * k;
+  return seams.map((s, i) => {
+    const top = s.offsetTop, k = Math.max(0, Math.min(1, (top - scrollY) / vh));
+    return { px: field.w * (i % 2 ? .3 : .7), py: top, n: 90 + lean[i] * (phone ? 1.6 : 1) * k };
   });
 };
+const projectPose = () => {
+  const phone = field.w < 760, mid = scrollY + innerHeight * .5;
+  const xs = phone ? [.8, .85, .9, .95] : [.66, .73, .8, .87], tilt = [-5, 4, -3, 6];
+  return xs.map((x, i) => ({ px: field.w * x, py: mid, n: tilt[i] }));
+};
+const place = () => { if (!moving) field.set(view === 'chapters' ? chapterPose() : projectPose()); };
 field.on(k => { if (k === 'layout') place(); });
 place(); field.redraw();
 let pending = false;
-addEventListener('scroll', () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; place(); field.redraw(); }); }, { passive: true });
+addEventListener('scroll', () => { if (pending || view !== 'chapters') return; pending = true; requestAnimationFrame(() => { pending = false; place(); }); }, { passive: true });
+const go = window.go = v => {
+  if (typeof v === 'number') v = ['chapters', 'project'][v];
+  if (v === view || moving) return;
+  moving = true; page.classList.add('fading');
+  setTimeout(() => {
+    view = v; scrollTo(0, 0);
+    document.querySelectorAll('.v').forEach(el => el.classList.toggle('on', el.classList.contains('v-' + v)));
+    requestAnimationFrame(() => {
+      page.classList.remove('fading');
+      field.to(v === 'chapters' ? chapterPose() : projectPose(), 1500, Cuts.ease.inOut, 90).then(() => { moving = false; place(); });
+    });
+  }, 300);
+};
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); } });
 </script>
 </body>
 </html>
