@@ -331,9 +331,10 @@ const LAYOUTS = {
     { el: '#wp-' + (active + 1), d: WORK_CUTS[active][1] },
   ],
   project: [
-    { el: '#proj-head', d: [[-0.1, -0.5], [1.1, -0.5], [1.1, 0.9], [-0.1, 1.0]], p: [[-0.1, -0.5], [1.1, -0.5], [1.1, 0.92], [-0.1, 1.0]] },
-    // Column down the left, from the top through the head band, that backs the details column.
-    { el: '#case', d: [[-0.1, -3], [0.3, -3], [0.275, 0.45], [-0.1, 0.45]], p: [[-0.3, -3], [-0.2, -3], [-0.2, 0.25], [-0.3, 0.25]] },
+    // Slim band under the headline and summary; it crosses the top of the column below.
+    { el: '#proj-head', d: [[-0.1, 0.92], [1.1, 0.82], [1.1, 0.94], [-0.1, 1.04]], p: [[-0.1, 0.92], [1.1, 0.86], [1.1, 0.96], [-0.1, 1.02]] },
+    // Column down the left, from just under the head, that backs the details column.
+    { el: '#case', d: [[-0.1, -0.02], [0.3, -0.02], [0.275, 0.45], [-0.1, 0.45]], p: [[-0.3, -3], [-0.2, -3], [-0.2, 0.25], [-0.3, 0.25]] },
     OFF,
   ],
   about: [
