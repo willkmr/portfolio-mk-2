@@ -180,7 +180,7 @@ main{position:relative;z-index:1}
   <section class="view" id="v-home" aria-label="Home">
     <div id="hero"><div class="wrap">
       <div class="ruled"><span>Interactive designer</span><span>Placeholder city</span><span>Open to projects</span></div>
-      <h1 class="fit"><span class="ln">Will Kommor</span></h1>
+      <h1 class="fit"><span class="ln"><span id="w1">Will</span> <span id="w2">Kommor</span></span></h1>
       <div class="hero-row">
         <p class="lede">Placeholder line: interfaces and systems for screens and physical spaces.</p>
         <a class="feature" id="feature" href="#project-1"><div class="img">Featured project image</div><span class="cap"><b>Project one</b><span>Interactive installation</span></span></a>
@@ -308,13 +308,20 @@ const MOTION = { duration: 1.2, ease: 'power3.inOut', stagger: 0.06, drift: 5 };
    wide-screen shape and p the phone shape. OFF parks a cut just off the right edge. */
 const OFF = { vp: 1, d: [[1.15, -0.1], [1.4, -0.1], [1.4, 1.1], [1.15, 1.1]] };
 const LAYOUTS = {
-  home: [
-    // Panel behind the featured project, running off the top and right edges; the image breaks out below it.
-    { el: '#feature', d: [[-0.3, -3], [1.7, -3], [1.7, 0.6], [-0.38, 0.74]], p: [[-0.5, -0.03], [1.4, -0.11], [1.4, 0.62], [-0.5, 0.78]] },
-    // Corner panel at another angle; its overlap shades the top right.
-    { el: '#feature', d: [[0.7, -0.3], [1.7, -0.3], [1.7, 0.04], [0.8, 0.3]], p: [[0.7, -0.11], [1.4, -0.11], [1.4, 0.08], [0.9, 0.17]] },
-    OFF,
-  ],
+  // Home: a panel behind the featured project whose left edge runs through the gap between the
+  // two words of the headline, plus a corner panel at another angle. Phones use the shapes in p.
+  home: () => {
+    const P = [
+      { el: '#feature', d: null, p: [[-0.5, -0.03], [1.4, -0.11], [1.4, 0.62], [-0.5, 0.78]] },
+      { el: '#feature', d: [[0.7, -0.3], [1.7, -0.3], [1.7, 0.04], [0.8, 0.3]], p: [[0.7, -0.11], [1.4, -0.11], [1.4, 0.08], [0.9, 0.17]] },
+      OFF,
+    ];
+    if (!phone()) {
+      const r1 = box('#w1'), r2 = box('#w2'), f = box('#feature'), gx = (r1.r + r2.l) / 2;
+      P[0] = { px: [[gx + 6, r1.t - 600], [W + 200, r1.t - 600], [W + 200, f.t + f.h * 0.6], [gx - 14, f.t + f.h * 0.74]] };
+    }
+    return P;
+  },
   // Work: the head band stays with the title; the other two cuts frame whichever project is active
   // in the list and move to the next one as it scrolls into the middle of the screen.
   work: () => [
@@ -390,10 +397,13 @@ for (let i = 0; i < N; i++) S.push({ x0: 0, y0: 0, x1: 0, y1: 0, x2: 0, y2: 0, x
 let dirty = true;
 const phone = () => W < 761;
 
+// An element's box in page coordinates (left, right, top, height).
+function box(sel) { const b = document.querySelector(sel).getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top + scrollY, h: b.height }; }
 const clampPts = pts => pts.map(([x, y]) => [Math.max(-0.1, Math.min(1.1, x)), y]);
 function target(v) {
   const sy = scrollY, L = typeof LAYOUTS[v] === 'function' ? LAYOUTS[v]() : LAYOUTS[v];
   return L.map(c => {
+    if (c.px) { const o = { sp: 1 }; c.px.forEach(([x, y], k) => { o['x' + k] = x; o['y' + k] = y; }); return o; }
     const pts = phone() ? (c.p || clampPts(c.d)) : c.d, o = {};
     if (c.vp) { pts.forEach(([x, y], k) => { o['x' + k] = x * W; o['y' + k] = y * H; }); o.sp = 0; return o; }
     const el = document.querySelector(c.el); if (!el) return null;
