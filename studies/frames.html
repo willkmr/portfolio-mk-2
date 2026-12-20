@@ -23,7 +23,7 @@ const pass = ['fps', 'dpr', 'motion'].filter(k => q.get(k)).map(k => k + '=' + q
 const PH = [['iPhone 15/16', 390, 844], ['iPhone SE', 375, 667], ['Pro Max', 430, 932]];
 const frames = PH.map(([n, w, h]) => {
   const f = document.createElement('figure');
-  f.innerHTML = `<figcaption>${n} · ${w}×${h}</figcaption><iframe width="${w}" height="${h}" src="${s}/${pass ? '?' + pass : ''}"></iframe>`;
+  f.innerHTML = `<figcaption>${n} · ${w}×${h}</figcaption><iframe width="${w}" height="${h}" src="${s}/?${pass ? pass + '&' : ''}t=${Date.now()}"></iframe>`;
   document.getElementById('row').appendChild(f); return f.querySelector('iframe');
 });
 const bar = document.getElementById('bar');
