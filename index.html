@@ -67,13 +67,14 @@ main{position:relative;z-index:1}
 /* Work: a sticky project list with a big counter beside the projects as they scroll past */
 .reel{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;padding-top:24px;padding-bottom:30vh}
 .rail{grid-column:1/5;align-self:start;position:sticky;top:96px}
-.ctr{font-family:var(--h1-font);font-weight:var(--h1-weight);line-height:.8;font-size:clamp(120px,15vw,240px);display:flex;align-items:flex-start;gap:6px;overflow:hidden}
+.ctr{font-family:var(--h1-font);font-weight:var(--h1-weight);line-height:.9;font-size:clamp(120px,15vw,240px);display:flex;align-items:flex-start;gap:6px}
 .ctr .tot{font:600 14px Archivo,system-ui,sans-serif;padding-top:8px}
 .rlist{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--ink)}
 .rlist a{display:flex;justify-content:space-between;align-items:center;min-height:40px;text-decoration:none;font-weight:600;font-size:14px;opacity:.45;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent);transition:opacity .25s}
 .rlist a[aria-current]{opacity:1}
 .rlist a[aria-current]::after{content:'◀';font-size:10px}
 .rcat{font-size:14px;margin-top:14px}
+.rcat b{display:block;font-weight:600}
 .panels{grid-column:6/13;display:flex;flex-direction:column;gap:22vh}
 .panel{text-decoration:none;display:block}
 .panel .img{aspect-ratio:4/3}
@@ -355,7 +356,7 @@ const LAYOUTS = {
 /* One pair of cuts per project on Work, as fractions of that project's panel. Negative x reaches
    left under the sticky list. On phones the same shapes are clipped to the screen. */
 const WORK_CUTS = [
-  [[[0.08, -0.08], [1.12, -0.04], [1.1, 0.9], [0.12, 0.84]], [[0.7, -0.2], [0.86, -0.2], [0.98, 1.1], [0.82, 1.1]]],
+  [[[0.08, -0.08], [1.12, -0.04], [1.1, 0.9], [0.12, 0.84]], [[0.7, -0.1], [0.86, -0.1], [0.98, 1.1], [0.82, 1.1]]],
   [[[-0.14, 0.1], [0.9, 0.06], [0.94, 1.04], [-0.1, 1.0]], [[-0.3, 0.55], [1.2, 0.42], [1.2, 0.54], [-0.3, 0.68]]],
   [[[0.1, 0.12], [1.15, 0.18], [1.12, 1.08], [0.06, 1.0]], [[0.15, -0.25], [0.3, -0.25], [0.2, 1.15], [0.05, 1.15]]],
   [[[-0.12, -0.1], [0.95, -0.14], [0.9, 0.8], [-0.08, 0.86]], [[0.4, 0.6], [1.25, 0.3], [1.25, 0.45], [0.45, 0.75]]],
