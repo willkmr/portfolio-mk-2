@@ -6,7 +6,7 @@
 <title>Study 5 · Windows</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=10">
+<link rel="stylesheet" href="../study.css?v=11">
 <style>
 /* A bento grid that stays put. The cuts run under the whole grid, edge to edge,
    but only show through the tiles that are open (windows). The rest are solid paper and hold the reading.
@@ -68,14 +68,14 @@ body{padding:clamp(10px,1.4vw,18px)}
     <div class="c" data-v="about" hidden><div class="row"><span class="sm">Elsewhere</span><span class="sm">Instagram · LinkedIn · CV</span></div><b class="h mid">hello@example.com</b></div>
   </div>
 </main>
-<script src="../cuts.js?v=10"></script>
-<script src="../bar.js?v=10"></script>
+<script src="../cuts.js?v=11"></script>
+<script src="../bar.js?v=11"></script>
 <script>
 // Four cuts under the whole grid; [x, y, n] with x, y as fractions of the grid and n the way the fill faces.
 // Work faces the fill toward the lower right, About toward the upper left, so different tiles go deep.
 const POSE = {
-  work:  { desk: [[.3, 0, 35], [.62, .2, 60], [.5, .6, 15], [.8, .55, 75]],   phone: [[.4, .1, 70], [.6, .35, 95], [.3, .55, 60], [.7, .75, 105]] },
-  about: { desk: [[.7, 1, 215], [.4, .8, 240], [.5, .4, 195], [.2, .45, 255]], phone: [[.6, .9, 250], [.4, .65, 275], [.7, .45, 240], [.3, .25, 285]] },
+  work:  { desk: [[.3, 0, 35], [.62, .2, 60], [.5, .6, 15], [.8, .55, 75]],   phone: [[.4, .45, 70], [.6, .6, 95], [.3, .75, 60], [.7, .9, 105]] },
+  about: { desk: [[.7, 1, 215], [.4, .8, 240], [.5, .4, 195], [.2, .45, 255]], phone: [[.6, .62, 250], [.4, .45, 275], [.7, .3, 240], [.3, .15, 285]] },
 };
 const grid = document.getElementById('grid');
 const field = new Cuts.Field(grid, { cuts: [{}, {}, {}, {}] });
