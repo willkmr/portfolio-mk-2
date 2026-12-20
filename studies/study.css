@@ -17,7 +17,7 @@ p{margin:0 0 1em;max-width:60ch}
 .ph{background:repeating-linear-gradient(135deg,rgba(27,26,46,.07) 0 12px,rgba(27,26,46,.13) 12px 24px);display:flex;align-items:flex-end;padding:10px 12px;font-size:12px}
 /* Study bar: which study this is, with links to the others */
 .sbar{position:fixed;z-index:20;right:10px;top:10px;display:flex;gap:2px;font:600 12px/1 Archivo,system-ui,sans-serif}
-.sbar a{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;padding:0 10px;background:var(--ink);color:var(--paper);text-decoration:none}
+.sbar a{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;padding:0 10px;background:var(--ink);color:var(--paper);text-decoration:none;box-shadow:0 0 0 1px var(--paper)}
 .sbar a[aria-current]{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .sbar .all{padding:0 12px}
 @media (max-width:640px){.sbar{top:auto;bottom:10px;right:10px}.sbar a{min-width:34px;min-height:34px}}
