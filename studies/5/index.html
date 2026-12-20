@@ -55,7 +55,8 @@
   #intro{font-size:15vw;margin:4vh 0 4vh}
   .rows a{grid-template-columns:24px 1fr;gap:10px}.rows .y{display:none}
   .rows .t{font-size:30px}
-  #ptitle{font-size:27vw}
+  #ptitle{font-size:22vw}
+  .top nav{gap:16px}.cue{display:none}
   .kicker{margin-top:4vh;max-width:56%}
   #meta{top:auto;bottom:28px;max-width:30%}
   #imgs b{left:var(--pad);bottom:64px}
@@ -108,8 +109,8 @@ const field = new Cuts.Field(hero, { cuts: [0, 1, 2, 3, 4].map(() => ({ x: 0, n:
 // meets the bottom edge (t, fractions of the width; below 0 or above 1 means it leaves through a side).
 // Each line fills to its right, so left to right the page steps paper, yellow, coral, image, teal, ink.
 const POSE = {
-  home:    { desk: { ax: .8, t: [.685, .698, .711, .76, .773] },  phone: { ax: .9, t: [.75, .765, .78, .835, .85] } },
-  project: { desk: { ax: .6, t: [.05, .1, .15, .96, 1.03] },  phone: { ax: .93, t: [-.9, -.8, -.68, .64, .73] } },
+  home:    { desk: { ax: .8, t: [.685, .698, .711, .76, .773] },  phone: { ax: .975, t: [.79, .805, .82, .875, .89] } },
+  project: { desk: { ax: .6, t: [.05, .1, .15, .96, 1.03] },  phone: { ax: .975, t: [-.3, -.22, -.14, .64, .73] } },
 };
 const phone = () => field.w < 640;
 const target = v => POSE[v][phone() ? 'phone' : 'desk'];
