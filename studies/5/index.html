@@ -3,103 +3,190 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Study 5 · Windows</title>
+<title>Study 5 · Wedge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=11">
+<link rel="stylesheet" href="../study.css?v=12">
 <style>
-/* A bento grid that stays put. The cuts run under the whole grid, edge to edge,
-   but only show through the tiles that are open (windows). The rest are solid paper and hold the reading.
-   Switching between Work and About opens different tiles and turns the cuts underneath. */
-body{padding:clamp(10px,1.4vw,18px)}
-#grid{--g:12px;height:calc(100svh - 2 * clamp(10px,1.4vw,18px));min-height:600px;display:grid;gap:var(--g);
-  grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr 1fr;
-  grid-template-areas:"a a b c" "d e e c" "d f g g"}
-.t{position:relative;padding:16px;display:flex;flex-direction:column;justify-content:space-between;min-height:0;overflow:hidden;
-  background-color:var(--paper);box-shadow:0 0 0 calc(var(--g) / 2 + 1px) var(--paper),inset 0 0 0 1px rgba(27,26,46,.18);transition:background-color .7s ease}
-.t.open{background-color:transparent;box-shadow:0 0 0 calc(var(--g) / 2 + 1px) var(--paper)}
-.ta{grid-area:a}.tb{grid-area:b}.tc{grid-area:c}.td{grid-area:d}.te{grid-area:e}.tf{grid-area:f}.tg{grid-area:g}
-.c{transition:opacity .35s ease;display:flex;flex-direction:column;justify-content:space-between;height:100%}
-.c[hidden]{display:none}.fading .c{opacity:0}
-.big{font-size:clamp(64px,7.6vw,130px);line-height:.86}
-.mid{font-size:clamp(34px,3.2vw,52px);line-height:.92}
-.sm{font-size:13px;margin:0}
-.tabs{display:flex;gap:6px}
-.tabs button{all:unset;cursor:pointer;font-weight:600;font-size:14px;padding:8px 12px;box-shadow:inset 0 0 0 1px currentColor}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.list{list-style:none;margin:0;padding:0;font-size:14px}
-.list li{display:flex;justify-content:space-between;border-top:1px solid rgba(27,26,46,.25);padding:6px 0}
-@media (max-width:760px){
-  #grid{height:auto;min-height:0;grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:minmax(150px,auto);
-    grid-template-areas:"a a" "b b" "c d" "e e" "f g"}
-  .ta{min-height:200px}.tb{min-height:0}.big{font-size:18vw}.mid{font-size:34px}
+/* Four cuts share one point on the top edge, so they make a prismatic wedge: yellow, then the image, then teal, then ink.
+   The middle wedge (depth 2) is not coloured: it is a window onto the project's featured image.
+   Index: the wedge is a thin beam down the right side, a peek at the image of the project you point at.
+   Project: the beam swings left and opens wide, so the featured image fills a big triangle framed by the slivers. */
+#hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:0 var(--pad) 28px}
+#imgs{position:absolute!important;inset:0;z-index:0!important;pointer-events:none}
+#imgs i{position:absolute;inset:0;opacity:0;transition:opacity .45s ease,transform 1.4s cubic-bezier(.2,.7,.2,1);transform:scale(1.06)}
+#imgs i.on{opacity:1}
+.project #imgs i.on{transform:scale(1)}
+#imgs b{position:absolute;right:var(--pad);bottom:28px;font:600 11px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.8);opacity:0;transition:opacity .4s}
+.project #imgs b{opacity:1}
+/* Placeholder "photos": soft gradients standing in for each project's featured image */
+.p0{background:radial-gradient(60% 40% at 30% 30%,#e9f1ee,transparent 70%),radial-gradient(80% 50% at 70% 85%,#4d7f8f,transparent 70%),linear-gradient(180deg,#a9c6c8 0%,#7aa3ac 45%,#3f6574 100%)}
+.p1{background:radial-gradient(18% 14% at 64% 34%,#f4e6c8,transparent 70%),radial-gradient(70% 50% at 30% 90%,#2e4a3a,transparent 70%),linear-gradient(180deg,#26283f 0%,#3b3f5c 50%,#2b3b33 100%)}
+.p2{background:radial-gradient(40% 30% at 70% 40%,#fff6e6,transparent 70%),radial-gradient(60% 40% at 20% 70%,#d7b98c,transparent 70%),linear-gradient(160deg,#efe2cc 0%,#cfb48e 60%,#8c6f4e 100%)}
+.p3{background:radial-gradient(30% 22% at 40% 30%,#ffd7a1,transparent 70%),radial-gradient(70% 50% at 80% 80%,#6b4a5e,transparent 70%),linear-gradient(180deg,#e7a978 0%,#b0697a 55%,#4b3656 100%)}
+
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-weight:600;font-size:14px}
+.top nav{display:flex;gap:22px}.top a{text-decoration:none}
+.v{transition:opacity .3s ease}.v:not(.on){display:none}.fading .v{opacity:0}
+/* Index */
+.v-home.on{display:flex;flex-direction:column;flex:1;max-width:62%}
+#intro{font-size:clamp(64px,8.4vw,150px);margin:6vh 0 5vh}
+.rows{list-style:none;margin:auto 0 0;padding:0;border-top:1px solid var(--ink)}
+.rows a{display:grid;grid-template-columns:48px 1fr auto;gap:16px;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(27,26,46,.25);text-decoration:none}
+.rows .t{font-size:clamp(30px,3.4vw,52px);transition:transform .3s ease}
+.rows a:hover .t,.rows a:focus-visible .t{transform:translateX(10px)}
+.rows .n,.rows .y{font-size:13px;opacity:.7}
+/* Project */
+.v-project.on{display:flex;flex-direction:column;flex:1}
+.kicker{margin:7vh 0 18px}
+#ptitle{font-size:clamp(110px,15vw,250px);line-height:.84}
+#ptitle .ln{display:block}
+#meta{position:absolute;right:0;top:14px;text-align:right;font-size:13px;line-height:1.5;margin:0}
+#meta b{display:block;font-weight:600}
+.cue{margin-top:auto;font-size:13px;font-weight:600}
+#pbody{padding:10vh var(--pad) 16vh;display:grid;grid-template-columns:repeat(12,1fr);gap:0 24px}
+#pbody>*{grid-column:2/8}
+#pbody .lede{grid-column:2/10;font-size:clamp(20px,2vw,28px);line-height:1.35;max-width:none;margin-bottom:8vh}
+#pbody .h{font-size:44px;margin:0 0 10px}
+#pbody .next{grid-column:2/12;display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--ink);padding-top:14px;margin-top:8vh;text-decoration:none}
+#pbody .next .h{font-size:clamp(48px,7vw,110px)}
+@media (max-width:640px){
+  .v-home.on{max-width:74%}
+  #intro{font-size:15vw;margin:4vh 0 4vh}
+  .rows a{grid-template-columns:24px 1fr;gap:10px}.rows .y{display:none}
+  .rows .t{font-size:30px}
+  #ptitle{font-size:27vw}
+  .kicker{margin-top:4vh;max-width:56%}
+  #meta{top:auto;bottom:28px;max-width:30%}
+  #pbody{display:block}#pbody .lede{font-size:20px}
 }
 </style>
 </head>
 <body>
-<main id="grid" class="field">
-  <div class="t ta" data-open="about">
-    <div class="c" data-v="work"><span class="sm">Portfolio · placeholder content</span><h1 class="h big">Will<br>Kommor</h1></div>
-    <div class="c" data-v="about" hidden><span class="sm tone">About</span><h1 class="h big tone">Will<br>Kommor</h1></div>
+<div id="page">
+<section id="hero" class="field">
+  <div id="imgs" aria-hidden="true"><i class="p0 on"></i><i class="p1"></i><i class="p2"></i><i class="p3"></i><b>Featured image · placeholder</b></div>
+  <header class="top"><a href="#home" data-go="home">Will Kommor</a><nav><a href="#home" data-go="home">Work</a><a href="#">About</a></nav></header>
+  <div class="v v-home on">
+    <h1 class="h" id="intro">Interactive media for play and places</h1>
+    <ul class="rows">
+      <li><a href="#p0" data-open="0"><span class="n">01</span><span class="t h">Tide Table</span><span class="y">2026</span></a></li>
+      <li><a href="#p1" data-open="1"><span class="n">02</span><span class="t h">Night Garden</span><span class="y">2025</span></a></li>
+      <li><a href="#p2" data-open="2"><span class="n">03</span><span class="t h">Paper Orchestra</span><span class="y">2025</span></a></li>
+      <li><a href="#p3" data-open="3"><span class="n">04</span><span class="t h">Signal Fires</span><span class="y">2024</span></a></li>
+    </ul>
   </div>
-  <div class="t tb">
-    <div class="c" data-v="work"><p class="sm">Interactive media for play and places.</p><div class="tabs"><button data-tab="work" aria-selected="true">Work</button><button data-tab="about" aria-selected="false">About</button></div></div>
-    <div class="c" data-v="about" hidden><p class="sm">Placeholder bio, short. A generalist who builds things people play with.</p><div class="tabs"><button data-tab="work" aria-selected="false">Work</button><button data-tab="about" aria-selected="true">About</button></div></div>
+  <div class="v v-project">
+    <p class="small kicker" id="pkick">Project 01 · Exhibit interactive · 2026</p>
+    <h1 class="h" id="ptitle"><span class="ln">Tide</span><span class="ln">Table</span></h1>
+    <p id="meta"><b>Role</b>Design, code<br><b>Year</b><span id="pyear">2026</span></p>
+    <p class="cue">Scroll ↓</p>
   </div>
-  <div class="t tc" data-open="work">
-    <div class="c" data-v="work"><span class="sm tone">01 · Exhibit · 2026</span><b class="h mid tone">Tide Table</b></div>
-    <div class="c" data-v="about" hidden><span class="sm">Background</span><ul class="list"><li><span>Theatre</span><span>Then</span></li><li><span>Live music</span><span>Then</span></li><li><span>Escape rooms</span><span>Then</span></li><li><span>Interactive</span><span>Now</span></li></ul></div>
-  </div>
-  <div class="t td" data-open="work">
-    <div class="c" data-v="work"><span class="sm tone">02 · Installation · 2025</span><b class="h mid tone">Night Garden</b></div>
-    <div class="c" data-v="about" hidden><span class="sm">Tools</span><ul class="list"><li><span>Code</span><span>Daily</span></li><li><span>Motion</span><span>Often</span></li><li><span>Sound</span><span>Sometimes</span></li></ul></div>
-  </div>
-  <div class="t te" data-open="work about">
-    <div class="c" data-v="work"><span class="sm tone">03 · Web · 2025</span><b class="h mid tone">Paper Orchestra</b></div>
-    <div class="c" data-v="about" hidden><span class="sm tone">Now</span><b class="h mid tone">Richmond, VA</b></div>
-  </div>
-  <div class="t tf" data-open="about">
-    <div class="c" data-v="work"><span class="sm">More</span><b class="h mid">+3 projects</b></div>
-    <div class="c" data-v="about" hidden><span class="sm tone">Say hello</span><b class="h mid tone">Email</b></div>
-  </div>
-  <div class="t tg" data-open="work">
-    <div class="c" data-v="work"><span class="sm tone">04 · Game · 2024</span><b class="h mid tone">Signal Fires</b></div>
-    <div class="c" data-v="about" hidden><div class="row"><span class="sm">Elsewhere</span><span class="sm">Instagram · LinkedIn · CV</span></div><b class="h mid">hello@example.com</b></div>
-  </div>
-</main>
-<script src="../cuts.js?v=11"></script>
-<script src="../bar.js?v=11"></script>
+</section>
+<section id="pbody" class="v v-project">
+  <p class="lede">Placeholder summary. A sentence or two on what the piece is, who it was for and the room it lived in.</p>
+  <h2 class="h">The idea</h2><p>Placeholder paragraph about the brief. Two or three sentences at most.</p>
+  <h2 class="h">The build</h2><p>Placeholder paragraph about how it was made and what was hard. Two or three sentences at most.</p>
+  <a class="next" href="#" id="next"><span class="small">Next project</span><span class="h" id="nextname">Night Garden</span></a>
+  <p style="margin-top:28px"><a href="#home" data-go="home">← Back to the index</a></p>
+</section>
+</div>
+<script src="../cuts.js?v=12"></script>
+<script src="../bar.js?v=12"></script>
 <script>
-// Four cuts under the whole grid; [x, y, n] with x, y as fractions of the grid and n the way the fill faces.
-// Work faces the fill toward the lower right, About toward the upper left, so different tiles go deep.
+const P = [
+  { t: ['Tide', 'Table'], k: 'Exhibit interactive', y: 2026 },
+  { t: ['Night', 'Garden'], k: 'Installation', y: 2025 },
+  { t: ['Paper', 'Orchestra'], k: 'Web', y: 2025 },
+  { t: ['Signal', 'Fires'], k: 'Game', y: 2024 },
+];
+const hero = document.getElementById('hero'), page = document.getElementById('page'), imgs = document.getElementById('imgs');
+const field = new Cuts.Field(hero, { cuts: [0, 1, 2, 3].map(() => ({ x: 0, n: 0 })) });
+// A pose: the shared point on the top edge (ax, as a fraction of the width) and where each line
+// meets the bottom edge (t, fractions of the width; below 0 or above 1 means it leaves through a side).
+// Each line fills to its right, so left to right the page steps paper, yellow, image, teal, ink.
 const POSE = {
-  work:  { desk: [[.3, 0, 35], [.62, .2, 60], [.5, .6, 15], [.8, .55, 75]],   phone: [[.4, .45, 70], [.6, .6, 95], [.3, .75, 60], [.7, .9, 105]] },
-  about: { desk: [[.7, 1, 215], [.4, .8, 240], [.5, .4, 195], [.2, .45, 255]], phone: [[.6, .62, 250], [.4, .45, 275], [.7, .3, 240], [.3, .15, 285]] },
+  home:    { desk: { ax: .8, t: [.69, .705, .755, .77] },  phone: { ax: .9, t: [.76, .775, .83, .845] } },
+  project: { desk: { ax: .6, t: [.1, .16, .96, 1.03] },    phone: { ax: .93, t: [-.8, -.66, .64, .73] } },
 };
-const grid = document.getElementById('grid');
-const field = new Cuts.Field(grid, { cuts: [{}, {}, {}, {}] });
-const phone = () => field.w <= 760;
-let view = 'work';
-const pose = v => POSE[v][phone() ? 'phone' : 'desk'].map(([x, y, n]) => ({ x, y, n }));
-const openTiles = v => document.querySelectorAll('.t').forEach(t => t.classList.toggle('open', (t.dataset.open || '').split(' ').includes(v)));
-field.set(pose(view)); openTiles(view);
-field.on(k => { if (k === 'layout') field.set(pose(view)); });
-const tones = () => { field.tones = []; field.tone(document.querySelectorAll(`.c[data-v=${view}] .tone`), 3); };
-tones();
-const go = window.go = v => {
-  if (typeof v === 'number') v = ['work', 'about'][v];
-  if (v === view) return; view = v;
-  grid.classList.add('fading');
-  openTiles(v);
-  field.to(pose(v), 1400, Cuts.ease.inOut, 80);
+const phone = () => field.w < 640;
+const target = v => POSE[v][phone() ? 'phone' : 'desk'];
+let view = 'home', cur = null, anim = null;
+function apply() {
+  const { w, h } = field; if (!w) return;
+  field.cuts.forEach((c, i) => {
+    const X = cur.ax * w, dx = cur.t[i] * w - X, dy = h;
+    c.px = X; c.py = 0; c.n = Math.atan2(-dx, dy) * 180 / Math.PI;
+  });
+  field.invalidate();
+}
+// Tween the pose; each line sets off a little after the one before it.
+function moveTo(p, dur = 1300, stagger = 70) {
+  const from = { ax: cur.ax, t: [...cur.t] }, t0 = performance.now(), id = anim = Symbol();
+  if (Cuts.REDUCED) { cur = { ax: p.ax, t: [...p.t] }; apply(); return; }
+  const step = now => {
+    if (anim !== id) return;
+    const e = Cuts.ease.inOut(Math.min(1, (now - t0) / dur));
+    cur.ax = from.ax + (p.ax - from.ax) * e;
+    cur.t = from.t.map((f, i) => f + (p.t[i] - f) * Cuts.ease.inOut(Math.max(0, Math.min(1, (now - t0 - i * stagger) / dur))));
+    apply();
+    if (now - t0 < dur + stagger * 3) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+// The image layer is clipped to the depth-2 wedge on every draw.
+field.on(k => {
+  if (k === 'layout') { if (!anim || !cur) cur = { ...target(view), t: [...target(view).t] }; apply(); }
+  if (k === 'draw' && field.cellList) {
+    let d = ''; for (const c of field.cellList) if (c.d === 2) d += 'M' + c.p.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
+    imgs.style.clipPath = d ? `path('${d}')` : 'inset(50%)';
+  }
+});
+cur = { ...target(view), t: [...target(view).t] }; field.layout();
+field.tone(document.querySelectorAll('.top nav, #meta'), 3);
+
+let shown = 0;
+const show = i => { shown = i; imgs.querySelectorAll('i').forEach((el, k) => el.classList.toggle('on', k === i)); };
+// Pointing at a row on the index swaps the image in the beam and opens the beam a little.
+document.querySelectorAll('[data-open]').forEach(a => {
+  a.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || view !== 'home') return; show(+a.dataset.open);
+    const b = target('home'); moveTo({ ax: b.ax, t: [b.t[0] - .012, b.t[1] - .012, b.t[2] + .012, b.t[3] + .012] }, 600, 30); });
+  a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && view === 'home') moveTo(target('home'), 600, 30); });
+});
+function fill(i) {
+  const p = P[i];
+  document.getElementById('ptitle').innerHTML = p.t.map(s => `<span class="ln">${s}</span>`).join('');
+  document.getElementById('pkick').textContent = `Project 0${i + 1} · ${p.k} · ${p.y}`;
+  document.getElementById('pyear').textContent = p.y;
+  document.getElementById('nextname').textContent = P[(i + 1) % P.length].t.join(' ');
+}
+// go(0) index, go(1) the first project, go(n) project n.
+const go = window.go = (v, i) => {
+  if (typeof v === 'number') { i = Math.max(0, v - 1); v = v ? 'project' : 'home'; }
+  if (v === 'project' && i == null) i = shown;
+  if (v === view && (v === 'home' || i === shown)) return;
+  const was = view; view = v;
+  page.classList.add('fading'); page.classList.toggle('project', v === 'project');
+  if (v === 'project') show(i);
+  if (was === 'project' && v === 'project') {
+    // Project to project: the wedge closes to a sliver, the image changes, and it opens again.
+    const t = target('project'); moveTo({ ax: t.ax, t: [t.t[1] - .02, t.t[1], t.t[1] + .01, t.t[1] + .03] }, 600, 40);
+    setTimeout(() => moveTo(t), 650);
+  } else moveTo(target(v));
   setTimeout(() => {
-    document.querySelectorAll('.c').forEach(c => c.hidden = c.dataset.v !== v);
-    document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === v));
-    tones(); grid.classList.remove('fading');
-  }, 380);
+    scrollTo(0, 0);
+    if (v === 'project') fill(i);
+    document.querySelectorAll('.v').forEach(el => el.classList.toggle('on', el.classList.contains('v-' + v)));
+    field.measure(); field.applyTones();
+    requestAnimationFrame(() => page.classList.remove('fading'));
+  }, 300);
 };
-grid.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'), g = e.target.closest('[data-go]');
+  if (o) { e.preventDefault(); go('project', +o.dataset.open); }
+  else if (g) { e.preventDefault(); go(g.dataset.go); }
+  else if (e.target.closest('#next')) { e.preventDefault(); go('project', (shown + 1) % P.length); }
+});
 </script>
 </body>
 </html>
