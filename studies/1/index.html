@@ -6,7 +6,7 @@
 <title>Study 1 · Prism</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=9">
+<link rel="stylesheet" href="../study.css?v=10">
 <style>
 /* Layout after Adcker: one centred stack of huge type with small notes tucked beside it. */
 #page{min-height:100vh}
@@ -39,7 +39,8 @@
 #pbody .h{font-size:44px;margin:0 0 10px}
 .top a{text-decoration:none}
 @media (max-width:640px){
-  #hero .v-project,#pbody{max-width:72%}
+  #hero .v-project,#pbody{max-width:66%}
+  .plede{font-size:16px}
   #ptitle{font-size:30vw}
   #stack{font-size:20.5vw}
   .note.n1{position:static;margin:26px auto 0;text-align:center;max-width:26ch}.n2{display:none}
@@ -81,8 +82,8 @@
     <p><a href="#home" data-go="home">← Back to the index</a></p>
   </section>
 </div>
-<script src="../cuts.js?v=9"></script>
-<script src="../bar.js?v=9"></script>
+<script src="../cuts.js?v=10"></script>
+<script src="../bar.js?v=10"></script>
 <script>
 // Four cuts fan out from one point, like light through a prism. Each fills below its line,
 // so the slivers between them step through yellow, coral and teal into ink.
@@ -93,7 +94,7 @@ const field = new Cuts.Field(page, { cuts: [0, 1, 2, 3].map(() => ({ x: 0, n: 80
 // px, py: the pivot as fractions of the first screen. base: angle of the first line (degrees). spread: gap between lines.
 const POSE = {
   home:    { desk: { px: 0, py: .8, base: -15, spread: 2.6 }, phone: { px: 0, py: .84, base: -24, spread: 4.6 } },
-  project: { desk: { px: .6, py: 1, base: -104, spread: 3.2 }, phone: { px: .76, py: 1, base: -100, spread: 2.6 } },
+  project: { desk: { px: .6, py: 1, base: -104, spread: 3.2 }, phone: { px: .86, py: 1, base: -97, spread: 2.2 } },
 };
 let view = 'home', S = null, A = null, B = null, t0 = 0;
 const phone = () => field.w < 640;

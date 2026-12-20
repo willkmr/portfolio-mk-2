@@ -6,7 +6,7 @@
 <title>Study 4 · Spread</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=9">
+<link rel="stylesheet" href="../study.css?v=10">
 <style>
 /* An editorial two-page spread: one page of words, one page for the work, cuts fanned at the gutter.
    Turning to the next project turns the cuts over the gutter like a leaf, and the deep page moves to the other side. */
@@ -53,8 +53,8 @@
   </section>
   <footer class="folio"><span id="f1">Will Kommor</span><span id="f2">01 / 03</span></footer>
 </main>
-<script src="../cuts.js?v=9"></script>
-<script src="../bar.js?v=9"></script>
+<script src="../cuts.js?v=10"></script>
+<script src="../bar.js?v=10"></script>
 <script>
 const SPREADS = [
   { k: 'Project 01 · Exhibit interactive', t: 'Tide<br>Table', l: 'Placeholder summary. A table-sized interactive where visitors pull the tide in and out.', y: '2026', c: 'Fig. 1 · Placeholder caption for the main image.' },
@@ -68,9 +68,12 @@ const page = document.getElementById('page');
 const field = new Cuts.Field(page, { cuts: [{}, {}, {}, {}] });
 const phone = () => field.w <= 760;
 let idx = 0, busy = false;
-const fold = () => phone() ? { px: 0, py: field.h * .48 } : { px: field.w / 2, py: field.h };
+const textPg = document.querySelector('.text'), picPg = document.querySelector('.pic');
+const fold = () => { if (!phone()) return { px: field.w / 2, py: field.h };
+  const first = page.dataset.img === 'left' ? picPg : textPg; return { px: 0, py: first.offsetTop + first.offsetHeight }; };
 const N0 = () => phone() ? 90 : 0;                          // fill toward the far page
-const far = i => N0() - 3 + i * 2.4, near = i => N0() - 177 - i * 2.4;
+// Each line leans into the picture page, so the words keep a clean page.
+const far = i => N0() + 1 + i * 2.4, near = i => N0() - 181 - i * 2.4;
 const pose = side => field.cuts.map((c, i) => ({ ...fold(), n: side === 'far' ? far(i) : near(i), exact: true }));
 const side = () => idx % 2 ? 'near' : 'far';
 field.set(pose(side()));
