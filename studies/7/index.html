@@ -11,7 +11,7 @@
 /* An X of cuts: one pair falls from the top left to the right, the other rises from the lower left to the top right.
    Project: the photo fills the top triangle, the title sits in the left triangle on paper,
    the small info sits in the right triangle on ink, and the bottom is coral, with prismatic slivers along every edge.
-   Index: the X opens out so the photo is a thin wedge along the top and the list sits on paper between the pairs. */
+   Index: the X opens out so the photo is a thin wedge along the top, under the header, and the list sits on paper between the pairs. */
 #hero{height:100vh;height:100svh;min-height:560px;padding:0 var(--pad);overflow:hidden}
 #imgs{position:absolute!important;inset:0;z-index:0!important;pointer-events:none;background:#9a9a96}
 #imgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease,transform 1.4s cubic-bezier(.2,.7,.2,1);transform:scale(1.06)}
@@ -44,7 +44,7 @@
   #pbody{display:block}#pbody .lede{font-size:20px}
 }
 
-.top nav{color:var(--paper);text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.top{color:var(--paper);text-shadow:0 1px 6px rgba(0,0,0,.45)}
 /* A soft shade at the top of the photo so the header reads on any picture */
 #imgs::after{content:'';position:absolute;inset:0 0 auto;height:120px;background:linear-gradient(rgba(0,0,0,.4),transparent)}
 /* Index */
@@ -52,7 +52,6 @@
 #intro{font-size:clamp(56px,6vw,104px);margin:0 0 4vh;max-width:14ch}
 .rows{max-width:62%}
 /* Project */
-.top>a{color:var(--ink);text-shadow:none}
 #tblock{position:absolute;left:var(--pad);top:38%}
 #ptitle{font-size:min(14vh,10vw);line-height:.84}
 #meta{right:var(--pad);top:27%;text-align:right;color:var(--paper)}
@@ -116,8 +115,8 @@ const P = [
 window.X = {
   fill: [-1, 1], img: [1, -1], tone: 'xx',
   poses: {
-    home:    { desk: { a: [-.03, .13], b: [.94, .84], off: .022 }, phone: { a: [-.03, .17], b: [.95, .88], off: .02 } },
-    project: { desk: { a: [-.03, .8], b: [1.0, .14], off: .022 }, phone: { a: [-.03, .64], b: [.84, .18], off: .02 } },
+    home:    { desk: { a: [.075, .16], b: [.94, .84], off: .022 }, phone: { a: [.085, .2], b: [.95, .88], off: .02 } },
+    project: { desk: { a: [.075, .8], b: [1.0, .14], off: .022 }, phone: { a: [.085, .78], b: [.92, .18], off: .02 } },
   },
   vary: [0, .05, -.04, .03],
   projects: P,
