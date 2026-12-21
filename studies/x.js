@@ -15,7 +15,7 @@ const phone = () => field.w < 640;
 const pose = (v, i = 0) => {
   const p = C.poses[v][phone() ? 'phone' : 'desk'];
   const k = v === 'project' ? (C.vary[i % C.vary.length] || 0) : 0;
-  return { a: [p.a[0] + k, p.a[1] - k], b: [p.b[0] - k, p.b[1] + k], off: p.off };
+  return { a: [p.a[0], p.a[1] - k], b: [p.b[0] - k, p.b[1] + k], off: p.off };  // a's left end stays put so the header keeps its ground
 };
 // Four lines: a, a + off, b, b + off.
 const lines = p => [p.a, [p.a[0] + p.off, p.a[1] + p.off], p.b, [p.b[0] + p.off, p.b[1] + p.off]];

@@ -6,7 +6,7 @@
 <title>Study 7 · Cross Top</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=13">
+<link rel="stylesheet" href="../study.css?v=14">
 <style>
 /* An X of cuts: one pair falls from the top left to the right, the other rises from the lower left to the top right.
    Project: the photo fills the top triangle, the title sits in the left triangle on paper,
@@ -50,7 +50,7 @@
 #intro{font-size:clamp(56px,6vw,104px);margin:0 0 4vh;max-width:14ch}
 .rows{max-width:62%}
 /* Project */
-.project .top a:first-child{color:var(--ink)}
+.top>a{color:var(--ink);text-shadow:none}
 #tblock{position:absolute;left:var(--pad);top:38%}
 #ptitle{font-size:min(14vh,10vw);line-height:.84}
 #meta{right:var(--pad);top:27%;text-align:right;color:var(--paper)}
@@ -102,8 +102,8 @@
 </section>
 </div>
 
-<script src="../cuts.js?v=13"></script>
-<script src="../bar.js?v=13"></script>
+<script src="../cuts.js?v=14"></script>
+<script src="../bar.js?v=14"></script>
 <script>
 const P = [
   { t: ['Tide', 'Table'], k: 'Exhibit interactive', r: 'Design, code', y: 2026 },
@@ -115,12 +115,12 @@ window.X = {
   fill: [-1, 1], img: [1, -1], tone: 'xx',
   poses: {
     home:    { desk: { a: [-.03, .13], b: [.94, .84], off: .022 }, phone: { a: [-.03, .09], b: [.95, .88], off: .02 } },
-    project: { desk: { a: [-.03, .68], b: [.96, .14], off: .022 }, phone: { a: [-.03, .62], b: [.80, .18], off: .02 } },
+    project: { desk: { a: [-.03, .8], b: [1.0, .14], off: .022 }, phone: { a: [-.03, .64], b: [.84, .18], off: .02 } },
   },
   vary: [0, .05, -.04, .03],
   projects: P,
 };
 </script>
-<script src="../x.js?v=13"></script>
+<script src="../x.js?v=14"></script>
 </body>
 </html>
