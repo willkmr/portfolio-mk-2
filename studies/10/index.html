@@ -34,6 +34,7 @@
 .v-project.on{display:block}
 #hero .v-project{max-width:60%}
 .kicker{margin:0 0 18px}
+#page.proj #hero{justify-content:flex-start;padding-top:12vh}
 #ptitle{font-size:clamp(110px,22vw,340px);line-height:.84;text-align:left}
 #ptitle .ln{display:block}
 .plede{font-size:clamp(18px,1.6vw,24px);max-width:30ch;margin:0;position:absolute;right:var(--pad);top:16%}
@@ -128,6 +129,7 @@ const go = window.go = v => {
   page.classList.add('fading');
   setTimeout(() => {
     scrollTo(0, 0);
+    page.classList.toggle('proj', v === 'project');
     document.querySelectorAll('.v').forEach(el => el.classList.toggle('on', el.classList.contains('v-' + v)));
     field.measure();
     A = S.map(l => [...l]); B = target(v); t0 = performance.now();
