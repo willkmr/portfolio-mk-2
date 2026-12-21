@@ -53,7 +53,8 @@ body{background:var(--paper) radial-gradient(rgba(27,26,46,.16) 1px,transparent 
 #pbody .next:hover{background:var(--ink);color:var(--paper)}
 @media (max-width:640px){
   .bar{font-size:14px}.bar>*{padding:0 11px}.bar .clock{display:none}
-  .menu{left:var(--pad)!important}
+  /* On a phone the Work menu sits open under the wedge, like a window left on the desktop */
+  .menu{top:auto;bottom:28px;left:var(--pad)!important;right:var(--pad);width:auto}
   #hero{height:auto;min-height:0}
   #hero .v.on{position:relative;inset:auto;padding:0 var(--pad) 28px}
   .v-home.on{height:76svh}
@@ -129,16 +130,16 @@ window.S = {
                                  : Cuts.wedge(w, h, { ax: .1, ay: .62, a: -10 + tilt[i], half: 17, step: 1.5 }),
   },
 };
-// The Work menu: open on the index (desktop), toggled by its title. It hangs under the Work title.
+// The Work menu: open on the index, toggled by its title. On desktop it hangs under the Work title.
 const btn = document.getElementById('workbtn'), menu = document.getElementById('menu');
 const place = () => menu.style.setProperty('--mx', btn.offsetLeft + 'px');
 const setMenu = open => { btn.setAttribute('aria-expanded', open); menu.hidden = !open; };
 btn.addEventListener('click', () => setMenu(menu.hidden));
 addEventListener('resize', place); document.fonts.ready.then(place); place();
-setMenu(innerWidth > 640);
+setMenu(true);
 document.addEventListener('click', e => {
   if (e.target.closest('[data-open],[data-go],#next')) setMenu(false);
-  if (e.target.closest('[data-go="home"]')) setTimeout(() => setMenu(innerWidth > 640), 450);
+  if (e.target.closest('[data-go="home"]')) setTimeout(() => setMenu(true), 450);
 }, true);
 const tick = () => { const d = new Date(); document.getElementById('clock').textContent = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/, ''); };
 tick(); setInterval(tick, 30000);
