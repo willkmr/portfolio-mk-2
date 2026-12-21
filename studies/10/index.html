@@ -36,7 +36,7 @@
 .kicker{margin:0 0 18px}
 #ptitle{font-size:clamp(110px,22vw,340px);line-height:.84;text-align:left}
 #ptitle .ln{display:block}
-.plede{font-size:clamp(18px,1.6vw,24px);max-width:34ch;margin-top:26px}
+.plede{font-size:clamp(18px,1.6vw,24px);max-width:30ch;margin:0;position:absolute;right:var(--pad);top:16%}
 #pbody{padding:8vh var(--pad) 16vh;color:var(--paper)}
 #pbody>*{max-width:760px}
 #pbody .pimg{display:block;width:100%;max-width:1100px;aspect-ratio:16/10;object-fit:cover;margin-bottom:48px;background:#2a2940}
@@ -44,7 +44,7 @@
 .top a{text-decoration:none}
 @media (max-width:640px){
   #hero .v-project{max-width:none}
-  .plede{font-size:16px}
+  .plede{font-size:16px;position:static;margin-top:22px}
   #ptitle{font-size:30vw}
   #stack{font-size:20.5vw}
   .note.n1{position:static;margin:26px auto 0;text-align:center;max-width:26ch}.n2{display:none}
@@ -95,7 +95,7 @@ const R = Cuts.RISO;
 const page = document.getElementById('page'), hero = document.getElementById('hero');
 const field = new Cuts.Field(page, { cuts: [{}, {}, {}], colors: [R[0], R[1], R[2], R[4]] });
 const POSE = {
-  home:    { desk: [[.40, .78], [.86, .48], [.52, .56]], phone: [[.40, .60], [.70, .44], [.60, .56]] },
+  home:    { desk: [[.46, .84], [.92, .54], [.58, .62]], phone: [[.40, .60], [.70, .44], [.60, .56]] },
   project: { desk: [[.30, .95], [.80, .25], [.58, .70]], phone: [[.25, .62], [.72, .30], [.50, .58]] },
 };
 let view = 'home', S = null, A = null, B = null, t0 = 0, pointer = 0, eased = 0;
