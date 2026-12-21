@@ -96,7 +96,7 @@ window.S = {
     { t: ['Signal', 'Fires'], k: 'Game', r: 'Design', y: 2024 },
   ],
   poses: {
-    home: (w, h, i, ph) => ph ? Cuts.band(w, h, { cx: .5, cy: .55, a: -20, W: h * .08, s: 9 })
+    home: (w, h, i, ph) => ph ? Cuts.band(w, h, { cx: .5, cy: .48, a: -20, W: h * .08, s: 9 })
                               : Cuts.band(w, h, { cx: .5, cy: .6, a: -15, W: h * .13, s: 14 }),
     project: (w, h, i, ph) => ph ? Cuts.band(w, h, { cx: .5, cy: .6, a: -28 + tilt[i], W: h * .3, s: 10 })
                                  : Cuts.band(w, h, { cx: .66, cy: .47, a: -14 + tilt[i], W: h * .34, s: 16 }),
