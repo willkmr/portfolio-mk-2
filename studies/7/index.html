@@ -45,6 +45,8 @@
 }
 
 .top nav{color:var(--paper);text-shadow:0 1px 6px rgba(0,0,0,.45)}
+/* A soft shade at the top of the photo so the header reads on any picture */
+#imgs::after{content:'';position:absolute;inset:0 0 auto;height:120px;background:linear-gradient(rgba(0,0,0,.4),transparent)}
 /* Index */
 .v-home.on{display:block;padding-top:9vh}
 #intro{font-size:clamp(56px,6vw,104px);margin:0 0 4vh;max-width:14ch}
@@ -114,7 +116,7 @@ const P = [
 window.X = {
   fill: [-1, 1], img: [1, -1], tone: 'xx',
   poses: {
-    home:    { desk: { a: [-.03, .13], b: [.94, .84], off: .022 }, phone: { a: [-.03, .09], b: [.95, .88], off: .02 } },
+    home:    { desk: { a: [-.03, .13], b: [.94, .84], off: .022 }, phone: { a: [-.03, .17], b: [.95, .88], off: .02 } },
     project: { desk: { a: [-.03, .8], b: [1.0, .14], off: .022 }, phone: { a: [-.03, .64], b: [.84, .18], off: .02 } },
   },
   vary: [0, .05, -.04, .03],
