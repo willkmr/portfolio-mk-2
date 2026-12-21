@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" data-study="9">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 9: Desktop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=League+Gothic&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../study.css?v=15">
+<style>
+/* Classic desktop UI around one prismatic wedge.
+   A menu bar on top; Work is a real menu with the projects as its items, years where the shortcuts would be.
+   Windows have a hard ink border and a hard offset shadow, no blur.
+   The wedge is eight cuts sharing one tip: colour shows only inside it, stepping yellow, coral, teal into the core,
+   and the big headline flips to paper where it crosses the deep part.
+   Project: the wedge swings wide and its core becomes a window onto the photo; a framed window holds the words. */
+:root{--line:2px solid var(--ink);--shadow:6px 6px 0 var(--ink)}
+body{background:var(--paper) radial-gradient(rgba(27,26,46,.16) 1px,transparent 1.2px) 0 0/22px 22px}
+#hero{height:100vh;height:100svh;min-height:600px;overflow:hidden}
+#imgs{position:absolute!important;inset:0;z-index:0!important;pointer-events:none;background:var(--ink)}
+#imgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
+.project #imgs img.on{opacity:1}
+/* Menu bar */
+.bar{position:relative;z-index:5!important;display:flex;align-items:stretch;height:44px;background:var(--paper);border-bottom:var(--line);font-weight:600;font-size:15px}
+.bar>*{display:flex;align-items:center;padding:0 16px;text-decoration:none;background:none;border:0;font:inherit;color:inherit;cursor:pointer}
+.bar .me{font-weight:700;padding-left:var(--pad)}
+.bar [aria-expanded=true]{background:var(--ink);color:var(--paper)}
+.bar .clock{margin-left:auto;padding-right:var(--pad);font-weight:500;cursor:default}
+.menu{position:absolute!important;z-index:6!important;top:44px;left:var(--mx,120px);width:min(380px,calc(100vw - 2 * var(--pad)));background:var(--paper);border:var(--line);box-shadow:var(--shadow);margin:0;padding:6px 0;list-style:none}
+.menu[hidden]{display:none}
+.menu a{display:flex;justify-content:space-between;align-items:baseline;padding:9px 18px;text-decoration:none;font-weight:600;font-size:16px}
+.menu a span{font-weight:500;opacity:.65}
+.menu a:hover,.menu a:focus-visible{background:var(--ink);color:var(--paper);outline:0}
+.menu a:hover span{opacity:1}
+.menu hr{border:0;border-top:var(--line);margin:6px 0}
+/* Windows */
+.win{background:var(--paper);border:var(--line);box-shadow:var(--shadow)}
+.win .tb{display:flex;align-items:center;gap:12px;height:34px;padding:0 12px;border-bottom:var(--line);font-weight:600;font-size:14px}
+.win .tb button{width:16px;height:16px;border:var(--line);background:var(--paper);padding:0;cursor:pointer;flex:none}
+.win .tb span{flex:1;text-align:center;margin-right:28px}
+.win .in{padding:20px 22px 24px}
+.v{transition:opacity .3s ease}.v:not(.on){display:none}.fading .v{opacity:0}
+#hero .v.on{display:block;position:absolute;inset:44px 0 0;padding:0 var(--pad)}
+#intro{position:absolute;right:var(--pad);top:9vh;width:52%;font-size:min(17vh,9.6vw);line-height:.9;text-align:right}
+#intro .ln,#ptitle .ln{display:block}
+#ptitle{font-size:min(24vh,15vw);line-height:.84;margin-top:6vh}
+#pwin{position:absolute;left:var(--pad);bottom:36px;width:min(400px,40vw)}
+#pwin p{margin:0 0 12px}
+#pbody{padding:10vh var(--pad) 16vh}
+#pbody .win{max-width:760px}
+#pbody .h{font-size:40px;margin:6px 0 8px}
+#pbody .next{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:22px;padding:12px 16px;border:var(--line);text-decoration:none;font-weight:600}
+#pbody .next:hover{background:var(--ink);color:var(--paper)}
+@media (max-width:640px){
+  .bar{font-size:14px}.bar>*{padding:0 11px}.bar .clock{display:none}
+  .menu{left:var(--pad)!important}
+  #hero{height:auto;min-height:0}
+  #hero .v.on{position:relative;inset:auto;padding:0 var(--pad) 28px}
+  .v-home.on{height:76svh}
+  #intro{position:static;width:auto;text-align:left;font-size:18vw;padding-top:5vh}
+  .v-project.on{height:auto}
+  #ptitle{font-size:23vw;margin-top:4vh}
+  #pwin{position:relative;left:auto;bottom:auto;width:auto;margin-top:58svh}
+}
+</style>
+</head>
+<body>
+<div id="page">
+<section id="hero" class="field">
+  <div id="imgs" aria-hidden="true">
+    <img class="on" src="https://picsum.photos/seed/tidetable/1600/1100" alt="">
+    <img src="https://picsum.photos/seed/nightgarden/1600/1100" alt="">
+    <img src="https://picsum.photos/seed/paperorchestra/1600/1100" alt="">
+    <img src="https://picsum.photos/seed/signalfires/1600/1100" alt="">
+  </div>
+  <nav class="bar" aria-label="Site">
+    <a class="me" href="#home" data-go="home">Will Kommor</a>
+    <button id="workbtn" aria-expanded="true" aria-controls="menu">Work</button>
+    <a href="#">About</a><a href="#">Contact</a>
+    <span class="clock" id="clock">9:41</span>
+  </nav>
+  <ul class="menu" id="menu" role="menu">
+    <li><a href="#p0" data-open="0" role="menuitem">Tide Table <span>2026</span></a></li>
+    <li><a href="#p1" data-open="1" role="menuitem">Night Garden <span>2025</span></a></li>
+    <li><a href="#p2" data-open="2" role="menuitem">Paper Orchestra <span>2025</span></a></li>
+    <li><a href="#p3" data-open="3" role="menuitem">Signal Fires <span>2024</span></a></li>
+    <li><hr></li>
+    <li><a href="#" role="menuitem">All work <span>12</span></a></li>
+  </ul>
+  <div class="v v-home on">
+    <h1 class="h" id="intro" data-flip><span class="ln">Interactive</span><span class="ln">media for</span><span class="ln">play and</span><span class="ln">places</span></h1>
+  </div>
+  <div class="v v-project">
+    <h1 class="h" id="ptitle" data-flip><span class="ln">Tide</span><span class="ln">Table</span></h1>
+    <div class="win" id="pwin">
+      <div class="tb"><button data-go="home" aria-label="Close project"></button><span data-f="{t1}">Tide Table</span></div>
+      <div class="in"><p data-f="{l}">Placeholder summary. A table-sized interactive where visitors pull the tide in and out.</p><p data-f="{k}, {y}. {r}.">Exhibit interactive, 2026. Design and code.</p></div>
+    </div>
+  </div>
+</section>
+<section id="pbody" class="v v-project">
+  <div class="win">
+    <div class="tb"><button data-go="home" aria-label="Close"></button><span>Notes</span></div>
+    <div class="in">
+      <h2 class="h">The idea</h2><p>Placeholder paragraph about the brief. Two or three sentences at most.</p>
+      <h2 class="h">The build</h2><p>Placeholder paragraph about how it was made and what was hard. Two or three sentences at most.</p>
+      <a class="next" href="#" id="next"><span>Next project</span><span id="nextname">Night Garden</span></a>
+    </div>
+  </div>
+</section>
+</div>
+<script src="../cuts.js?v=15"></script>
+<script src="../bar.js?v=15"></script>
+<script>
+const P = [
+  { t: ['Tide', 'Table'], k: 'Exhibit interactive', r: 'Design and code', y: 2026, l: 'Placeholder summary. A table-sized interactive where visitors pull the tide in and out.' },
+  { t: ['Night', 'Garden'], k: 'Installation', r: 'Design and code', y: 2025, l: 'Placeholder summary. A dark room of paper flowers that open when someone sings to them.' },
+  { t: ['Paper', 'Orchestra'], k: 'Web toy', r: 'Code and sound', y: 2025, l: 'Placeholder summary. Folded paper shapes in a browser that play a small score together.' },
+  { t: ['Signal', 'Fires'], k: 'Game', r: 'Design', y: 2024, l: 'Placeholder summary. A two-player game played with torches across a dark field.' },
+];
+P.forEach(p => p.t1 = p.t.join(' '));
+const tilt = [0, 4, -3, 2];
+window.S = {
+  projects: P,
+  poses: {
+    home: (w, h, i, ph) => ph ? Cuts.wedge(w, h, { ax: .16, ay: .43, a: 2, half: 6, step: 1.4 })
+                              : Cuts.wedge(w, h, { ax: .38, ay: .56, a: -6, half: 5, step: 1.1 }),
+    project: (w, h, i, ph) => ph ? Cuts.wedge(w, h, { ax: -.02, ay: .34, a: 14 + tilt[i], half: 20, step: 2 })
+                                 : Cuts.wedge(w, h, { ax: .1, ay: .62, a: -10 + tilt[i], half: 17, step: 1.5 }),
+  },
+};
+// The Work menu: open on the index (desktop), toggled by its title. It hangs under the Work title.
+const btn = document.getElementById('workbtn'), menu = document.getElementById('menu');
+const place = () => menu.style.setProperty('--mx', btn.offsetLeft + 'px');
+const setMenu = open => { btn.setAttribute('aria-expanded', open); menu.hidden = !open; };
+btn.addEventListener('click', () => setMenu(menu.hidden));
+addEventListener('resize', place); document.fonts.ready.then(place); place();
+setMenu(innerWidth > 640);
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-open],[data-go],#next')) setMenu(false);
+  if (e.target.closest('[data-go="home"]')) setTimeout(() => setMenu(innerWidth > 640), 450);
+}, true);
+const tick = () => { const d = new Date(); document.getElementById('clock').textContent = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/, ''); };
+tick(); setInterval(tick, 30000);
+</script>
+<script src="../shape.js?v=15"></script>
+</body>
+</html>
