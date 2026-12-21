@@ -6,7 +6,7 @@
 <title>Study 9: Desktop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=15">
+<link rel="stylesheet" href="../study.css?v=16">
 <style>
 /* Classic desktop UI around one prismatic wedge.
    A menu bar on top; Work is a real menu with the projects as its items, years where the shortcuts would be.
@@ -109,8 +109,8 @@ body{background:var(--paper) radial-gradient(rgba(27,26,46,.16) 1px,transparent 
   </div>
 </section>
 </div>
-<script src="../cuts.js?v=15"></script>
-<script src="../bar.js?v=15"></script>
+<script src="../cuts.js?v=16"></script>
+<script src="../bar.js?v=16"></script>
 <script>
 const P = [
   { t: ['Tide', 'Table'], k: 'Exhibit interactive', r: 'Design and code', y: 2026, l: 'Placeholder summary. A table-sized interactive where visitors pull the tide in and out.' },
@@ -143,6 +143,6 @@ document.addEventListener('click', e => {
 const tick = () => { const d = new Date(); document.getElementById('clock').textContent = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/, ''); };
 tick(); setInterval(tick, 30000);
 </script>
-<script src="../shape.js?v=15"></script>
+<script src="../shape.js?v=16"></script>
 </body>
 </html>

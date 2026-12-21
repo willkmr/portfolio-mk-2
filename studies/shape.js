@@ -6,9 +6,9 @@
    The core (all eight overlapping) is ink, or a window onto the project's photo. Text over teal or the core flips to paper.
    Config (window.S): poses: { home: (w, h, i) => pose, project: (w, h, i) => pose }, projects, flipAt. */
 (function () {
-const R = Cuts.RISO, C = window.S;
+const R = Cuts.RISO, C = window.S, Q = C.quiet || 'rgba(0,0,0,0)';  // where too few cuts overlap: left clear, so the page shows through
 const hero = document.getElementById('hero'), page = document.getElementById('page'), imgs = document.getElementById('imgs');
-const field = new Cuts.Field(hero, { cuts: Array.from({ length: 8 }, () => ({ x: 0, n: 0 })), colors: [R[0], R[0], R[0], R[0], R[0], R[1], R[2], R[3], R[4]] });
+const field = new Cuts.Field(hero, { cuts: Array.from({ length: 8 }, () => ({ x: 0, n: 0 })), colors: [Q, Q, Q, Q, Q, R[1], R[2], R[3], R[4]] });
 const rad = d => d * Math.PI / 180;
 
 // Builders, in px; they return { c: [x, y], lines: [[x, y, dir] x 8] } in fractions of the hero.
