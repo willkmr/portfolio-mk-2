@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Study 4 · Spread</title>
+<title>Study 4: Spread</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=11">
+<link rel="stylesheet" href="../study.css?v=15">
 <style>
 /* An editorial two-page spread: one page of words, one page for the work, cuts fanned at the gutter.
    Turning to the next project turns the cuts over the gutter like a leaf, and the deep page moves to the other side. */
 #page{height:100vh;height:100svh;min-height:560px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto}
 .pg{padding:clamp(20px,3vw,44px);display:flex;flex-direction:column;justify-content:space-between;min-height:0}
 #page[data-img=left] .text{order:2}#page[data-img=left] .pic{order:1}
-.folio{grid-column:1/-1;order:3;display:flex;justify-content:space-between;padding:10px clamp(20px,3vw,44px) 14px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.folio{grid-column:1/-1;order:3;display:flex;justify-content:space-between;padding:10px clamp(20px,3vw,44px) 14px;font-size:13px;font-weight:500}
 .kicker{margin:0}
 .title{font-size:clamp(90px,11vw,200px);line-height:.84;margin:12px 0 0}
 .lede{font-size:clamp(17px,1.5vw,22px);max-width:30ch;margin:22px 0 0}
@@ -38,7 +38,7 @@
 <main id="page" class="field" data-img="right">
   <section class="pg text">
     <div class="swap">
-      <p class="small kicker" id="kick">Project 01 · Exhibit interactive</p>
+      <p class="small kicker" id="kick">Project 01, Exhibit interactive</p>
       <h1 class="h title" id="title">Tide<br>Table</h1>
       <p class="lede" id="lede">Placeholder summary. A table-sized interactive where visitors pull the tide in and out.</p>
     </div>
@@ -49,17 +49,17 @@
   </section>
   <section class="pg pic">
     <div class="card ph swap" id="card">Image</div>
-    <p class="cap swap" id="cap">Fig. 1 · Placeholder caption for the main image.</p>
+    <p class="cap swap" id="cap">Fig. 1, Placeholder caption for the main image.</p>
   </section>
   <footer class="folio"><span id="f1">Will Kommor</span><span id="f2">01 / 03</span></footer>
 </main>
-<script src="../cuts.js?v=11"></script>
-<script src="../bar.js?v=11"></script>
+<script src="../cuts.js?v=15"></script>
+<script src="../bar.js?v=15"></script>
 <script>
 const SPREADS = [
-  { k: 'Project 01 · Exhibit interactive', t: 'Tide<br>Table', l: 'Placeholder summary. A table-sized interactive where visitors pull the tide in and out.', y: '2026', c: 'Fig. 1 · Placeholder caption for the main image.' },
-  { k: 'Project 02 · Installation', t: 'Night<br>Garden', l: 'Placeholder summary. A dark room of paper flowers that open when someone sings to them.', y: '2025', c: 'Fig. 2 · Placeholder caption for the main image.' },
-  { k: 'Project 03 · Web', t: 'Paper<br>Orchestra', l: 'Placeholder summary. A browser toy where folded paper shapes play a small score together.', y: '2025', c: 'Fig. 3 · Placeholder caption for the main image.' },
+  { k: 'Project 01, Exhibit interactive', t: 'Tide<br>Table', l: 'Placeholder summary. A table-sized interactive where visitors pull the tide in and out.', y: '2026', c: 'Fig. 1, Placeholder caption for the main image.' },
+  { k: 'Project 02, Installation', t: 'Night<br>Garden', l: 'Placeholder summary. A dark room of paper flowers that open when someone sings to them.', y: '2025', c: 'Fig. 2, Placeholder caption for the main image.' },
+  { k: 'Project 03, Web', t: 'Paper<br>Orchestra', l: 'Placeholder summary. A browser toy where folded paper shapes play a small score together.', y: '2025', c: 'Fig. 3, Placeholder caption for the main image.' },
 ];
 // Four cuts fan out from the bottom of the gutter (on phones, from the left end of the fold).
 // Their fill faces the picture page, so it steps through yellow, coral and teal into ink.

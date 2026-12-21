@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Will Kommor · portfolio prototype</title>
+<title>Will Kommor, portfolio prototype</title>
 <meta name="claude:search" content="A working prototype of a minimal designer portfolio. Large angled cuts sit behind the layout, and wherever they overlap the colour steps to the next set palette colour. Home, Work, a case study, About and Contact each rearrange the cuts to frame that page's layout. A small tuning panel switches heading fonts, palettes and light or dark.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,9 +26,9 @@ h1,.display{font-family:var(--h1-font);font-weight:var(--h1-weight);line-height:
 /* Edge-to-edge headlines: each .ln line is sized by script to fill its column exactly. */
 .fit .ln{display:block;white-space:nowrap;width:max-content;font-size:96px}
 /* Thin rules that frame a headline, with a small row of facts above it. */
-.ruled{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--ink);padding:8px 0 10px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.ruled{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--ink);padding:8px 0 10px;font-size:14px;font-weight:500}
 .fit{border-bottom:1px solid var(--ink);padding-bottom:.06em}
-.eyebrow{font-size:13px;font-weight:600;letter-spacing:.02em;margin:0 0 14px}
+.eyebrow{font-size:14px;font-weight:500;margin:0 0 14px}
 p{margin:0 0 1em;max-width:60ch}
 .wrap{max-width:1360px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
 .img{background:repeating-linear-gradient(135deg,#d2d0cc 0 14px,#c8c6c2 14px 28px);display:flex;align-items:flex-end;padding:10px 12px;font-size:12px;color:#5b5a58}
@@ -54,7 +54,7 @@ main{position:relative;z-index:1}
 .feature .cap{display:flex;justify-content:space-between;gap:12px;padding-top:10px;font-size:14px}
 .feature .cap b{font-weight:600}
 .index{padding-top:40px;padding-bottom:120px}
-.label{font-size:13px;font-weight:600;letter-spacing:.02em;border-bottom:2px solid var(--ink);padding-bottom:10px;margin:0}
+.label{font-size:14px;font-weight:500;border-bottom:2px solid var(--ink);padding-bottom:10px;margin:0}
 .rows{list-style:none;margin:0;padding:0}
 .rows a{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,220px) 64px;gap:16px;align-items:baseline;padding:18px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent);text-decoration:none}
 .rows .n{font-size:13px;font-variant-numeric:tabular-nums;opacity:.7}
@@ -390,7 +390,7 @@ let palName = 'Riso', dark = false, mapOn = true, fontIx = 0, drift = !reduced;
 $('#home-rows').innerHTML = PROJECTS.slice(0, 4).map((p, i) =>
   `<li><a href="#project-${i + 1}"><span class="n">0${i + 1}</span><span class="t">${p[0]}</span><span class="c">${p[1]}</span><span class="y">${p[2]}</span></a></li>`).join('');
 $('#panels').innerHTML = PROJECTS.map((p, i) =>
-  `<a class="panel" id="wp-${i + 1}" data-i="${i}" href="#project-${i + 1}"><div class="img">Image</div><div class="cap"><b>${p[0]}</b><span>${p[1]} · ${p[2]}</span></div></a>`).join('');
+  `<a class="panel" id="wp-${i + 1}" data-i="${i}" href="#project-${i + 1}"><div class="img">Image</div><div class="cap"><b>${p[0]}</b><span>${p[1]}, ${p[2]}</span></div></a>`).join('');
 $('#rlist').innerHTML = PROJECTS.map((p, i) => `<li><a href="#project-${i + 1}" data-go="${i}">${p[0]}</a></li>`).join('');
 $('#threads').innerHTML = THREADS.map((t, i) =>
   `<article class="thread"><div class="img">Image</div><span class="k">{ 0${i + 1} }</span><h3>${t[0]}</h3><p>${t[1]}</p></article>`).join('');
@@ -514,7 +514,7 @@ function setActive(i) {
   const n = String(i + 1).padStart(2, '0'), p = PROJECTS[i];
   $('#ctr').textContent = n;
   if (G && !reduced) G.fromTo('#ctr', { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: 'power3.out' });
-  $('#rcat').innerHTML = `<b>${p[0]}</b>${p[1]} · ${p[2]}`;
+  $('#rcat').innerHTML = `<b>${p[0]}</b>${p[1]}, ${p[2]}`;
   document.querySelectorAll('#rlist a').forEach((a, k) => k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   if (view === 'work') moveTo(target('work'), reduced ? 0 : 0.9);
 }
@@ -544,7 +544,7 @@ async function go() {
   view = v;
   if (v === 'project') {
     const p = PROJECTS[n - 1];
-    $('#p-title').textContent = p[0]; $('#p-kicker').textContent = 'Case study · ' + p[1]; $('#p-year').textContent = p[2];
+    $('#p-title').textContent = p[0]; $('#p-kicker').textContent = 'Case study, ' + p[1]; $('#p-year').textContent = p[2];
     $('#p-next').href = '#project-' + (n % 6 + 1);
   }
   document.querySelectorAll('.links a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -583,7 +583,7 @@ function loop(t) {
   if (t - last > 1000) {
     const fps = Math.round(frames * 1000 / (t - last)), dr = draws ? (drawSum / draws).toFixed(2) : '0';
     $('#fps').textContent = fps + ' fps';
-    if (showMeter) meter.textContent = `${fps} fps avg\nworst frame ${Math.round(worst)} ms\ndraw ${dr} ms · ${draws} draws\nDPR ${DPR}`;
+    if (showMeter) meter.textContent = `${fps} fps avg\nworst frame ${Math.round(worst)} ms\ndraw ${dr} ms, ${draws} draws\nDPR ${DPR}`;
     frames = 0; last = t; worst = 0; drawSum = 0; draws = 0;
   }
   requestAnimationFrame(loop);

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Study 6 · Cross Right</title>
+<title>Study 6: Cross Right</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=14">
+<link rel="stylesheet" href="../study.css?v=15">
 <style>
 /* An X of cuts: one pair rises from the lower left to the top right, the other falls to the bottom right.
    Project: the title sits in the top triangle on paper, the photo fills the right triangle,
@@ -16,7 +16,7 @@
 #imgs{position:absolute!important;inset:0;z-index:0!important;pointer-events:none;background:#9a9a96}
 #imgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease,transform 1.4s cubic-bezier(.2,.7,.2,1);transform:scale(1.06)}
 #imgs img.on{opacity:1}.project #imgs img.on{transform:scale(1)}
-#imgs b{position:absolute;font:600 11px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5);opacity:0;transition:opacity .4s}
+#imgs b{position:absolute;font:500 13px/1 Archivo,sans-serif;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5);opacity:0;transition:opacity .4s}
 .project #imgs b{opacity:1}
 .top{display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-weight:600;font-size:14px}
 .top nav{display:flex;gap:22px}.top a{text-decoration:none}
@@ -85,7 +85,7 @@
     </ul>
   </div>
   <div class="v v-project">
-    <div id="tblock"><p class="small kicker" data-f="Project {n} · {k}">Project 01 · Exhibit interactive</p>
+    <div id="tblock"><p class="small kicker" data-f="Project {n}, {k}">Project 01, Exhibit interactive</p>
     <h1 class="h" id="ptitle"><span class="ln">Tide</span><span class="ln">Table</span></h1></div>
     <p id="meta"><b>Role</b><span data-f="{r}">Design, code</span><br><b>Year</b><span data-f="{y}">2026</span></p>
   </div>
@@ -99,8 +99,8 @@
 </section>
 </div>
 
-<script src="../cuts.js?v=14"></script>
-<script src="../bar.js?v=14"></script>
+<script src="../cuts.js?v=15"></script>
+<script src="../bar.js?v=15"></script>
 <script>
 const P = [
   { t: ['Tide', 'Table'], k: 'Exhibit interactive', r: 'Design, code', y: 2026 },
@@ -118,6 +118,6 @@ window.X = {
   projects: P,
 };
 </script>
-<script src="../x.js?v=14"></script>
+<script src="../x.js?v=15"></script>
 </body>
 </html>

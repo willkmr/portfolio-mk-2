@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Study 5 · Wedge</title>
+<title>Study 5: Wedge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../study.css?v=12">
+<link rel="stylesheet" href="../study.css?v=15">
 <style>
 /* Five cuts share one point on the top edge, so they make a prismatic wedge: yellow, coral, the image, teal, then ink.
    The middle wedge (depth 3) is not coloured: it is a window onto the project's featured image.
@@ -17,7 +17,7 @@
 #imgs i{position:absolute;inset:0;opacity:0;transition:opacity .45s ease,transform 1.4s cubic-bezier(.2,.7,.2,1);transform:scale(1.06)}
 #imgs i.on{opacity:1}
 .project #imgs i.on{transform:scale(1)}
-#imgs b{position:absolute;left:50%;bottom:28px;font:600 11px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.8);opacity:0;transition:opacity .4s}
+#imgs b{position:absolute;left:50%;bottom:28px;font:500 13px/1 Archivo,sans-serif;color:rgba(255,255,255,.8);opacity:0;transition:opacity .4s}
 .project #imgs b{opacity:1}
 /* Placeholder "photos": soft gradients standing in for each project's featured image */
 .p0{background:radial-gradient(60% 40% at 30% 30%,#e9f1ee,transparent 70%),radial-gradient(80% 50% at 70% 85%,#4d7f8f,transparent 70%),linear-gradient(180deg,#a9c6c8 0%,#7aa3ac 45%,#3f6574 100%)}
@@ -67,7 +67,7 @@
 <body>
 <div id="page">
 <section id="hero" class="field">
-  <div id="imgs" aria-hidden="true"><i class="p0 on"></i><i class="p1"></i><i class="p2"></i><i class="p3"></i><b>Featured image · placeholder</b></div>
+  <div id="imgs" aria-hidden="true"><i class="p0 on"></i><i class="p1"></i><i class="p2"></i><i class="p3"></i><b>Featured image, placeholder</b></div>
   <header class="top"><a href="#home" data-go="home">Will Kommor</a><nav><a href="#home" data-go="home">Work</a><a href="#">About</a></nav></header>
   <div class="v v-home on">
     <h1 class="h" id="intro">Interactive media for play and places</h1>
@@ -79,7 +79,7 @@
     </ul>
   </div>
   <div class="v v-project">
-    <p class="small kicker" id="pkick">Project 01 · Exhibit interactive · 2026</p>
+    <p class="small kicker" id="pkick">Project 01, Exhibit interactive, 2026</p>
     <h1 class="h" id="ptitle"><span class="ln">Tide</span><span class="ln">Table</span></h1>
     <p id="meta"><b>Role</b>Design, code<br><b>Year</b><span id="pyear">2026</span></p>
     <p class="cue">Scroll ↓</p>
@@ -93,8 +93,8 @@
   <p style="margin-top:28px"><a href="#home" data-go="home">← Back to the index</a></p>
 </section>
 </div>
-<script src="../cuts.js?v=12"></script>
-<script src="../bar.js?v=12"></script>
+<script src="../cuts.js?v=15"></script>
+<script src="../bar.js?v=15"></script>
 <script>
 const P = [
   { t: ['Tide', 'Table'], k: 'Exhibit interactive', y: 2026 },
@@ -159,7 +159,7 @@ document.querySelectorAll('[data-open]').forEach(a => {
 function fill(i) {
   const p = P[i];
   document.getElementById('ptitle').innerHTML = p.t.map(s => `<span class="ln">${s}</span>`).join('');
-  document.getElementById('pkick').textContent = `Project 0${i + 1} · ${p.k} · ${p.y}`;
+  document.getElementById('pkick').textContent = `Project 0${i + 1}, ${p.k}, ${p.y}`;
   document.getElementById('pyear').textContent = p.y;
   document.getElementById('nextname').textContent = P[(i + 1) % P.length].t.join(' ');
 }
