@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-study="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 7 · Cross Top</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../study.css?v=13">
+<style>
+/* An X of cuts: one pair falls from the top left to the right, the other rises from the lower left to the top right.
+   Project: the photo fills the top triangle, the title sits in the left triangle on paper,
+   the small info sits in the right triangle on ink, and the bottom is coral, with prismatic slivers along every edge.
+   Index: the X opens out so the photo is a thin wedge along the top and the list sits on paper between the pairs. */
+#hero{height:100vh;height:100svh;min-height:560px;padding:0 var(--pad);overflow:hidden}
+#imgs{position:absolute!important;inset:0;z-index:0!important;pointer-events:none;background:#9a9a96}
+#imgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease,transform 1.4s cubic-bezier(.2,.7,.2,1);transform:scale(1.06)}
+#imgs img.on{opacity:1}.project #imgs img.on{transform:scale(1)}
+#imgs b{position:absolute;font:600 11px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5);opacity:0;transition:opacity .4s}
+.project #imgs b{opacity:1}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-weight:600;font-size:14px}
+.top nav{display:flex;gap:22px}.top a{text-decoration:none}
+.v{transition:opacity .3s ease}.v:not(.on){display:none}.fading .v{opacity:0}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.rows a{display:grid;grid-template-columns:48px 1fr auto;gap:16px;align-items:baseline;padding:8px 0;border-bottom:1px solid rgba(27,26,46,.25);text-decoration:none}
+.rows .t{font-size:clamp(28px,3.2vw,48px);transition:transform .3s ease}
+.rows a:hover .t,.rows a:focus-visible .t{transform:translateX(10px)}
+.rows .n,.rows .y{font-size:13px;opacity:.7}
+.v-project.on{display:block;position:absolute;inset:0;padding:0 var(--pad)}
+.kicker{margin:0 0 14px}
+#ptitle .ln{display:block}
+#meta{position:absolute;margin:0;font-size:13px;line-height:1.5}
+#meta b{display:block;font-weight:600}
+#pbody{padding:10vh var(--pad) 16vh;display:grid;grid-template-columns:repeat(12,1fr);gap:0 24px}
+#pbody>*{grid-column:2/8}
+#pbody .lede{grid-column:2/10;font-size:clamp(20px,2vw,28px);line-height:1.35;max-width:none;margin-bottom:8vh}
+#pbody .h{font-size:44px;margin:0 0 10px}
+#pbody .next{grid-column:2/12;display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--ink);padding-top:14px;margin-top:8vh;text-decoration:none}
+#pbody .next .h{font-size:clamp(48px,7vw,110px)}
+@media (max-width:640px){
+  .rows a{grid-template-columns:24px 1fr;gap:10px}.rows .y{display:none}
+  .rows .t{font-size:28px}
+  .top nav{gap:16px}
+  #pbody{display:block}#pbody .lede{font-size:20px}
+}
+
+.top nav{color:var(--paper);text-shadow:0 1px 6px rgba(0,0,0,.45)}
+/* Index */
+.v-home.on{display:block;padding-top:9vh}
+#intro{font-size:clamp(60px,7vw,120px);margin:0 0 4vh;max-width:11ch}
+.rows{max-width:62%}
+/* Project */
+.project .top a:first-child{color:var(--ink)}
+#tblock{position:absolute;left:var(--pad);top:38%}
+#ptitle{font-size:min(14vh,10vw);line-height:.84}
+#meta{right:var(--pad);top:27%;text-align:right;color:var(--paper)}
+#imgs b{left:50%;top:14px}
+@media (max-width:640px){
+  .v-home.on{padding-top:7vh}
+  #intro{font-size:13vw;margin:0 0 3vh}
+  .rows{max-width:none}
+  #tblock{top:34%}
+  .kicker{max-width:46%;font-size:10px}
+  #ptitle{font-size:16vw}
+  #meta{top:30%;font-size:12px}
+  #imgs b{left:auto;right:var(--pad);top:56px}
+}
+</style>
+</head>
+<body>
+<div id="page">
+<section id="hero" class="field">
+  <div id="imgs" aria-hidden="true">
+    <img class="on" src="https://picsum.photos/seed/tidetable/1600/1100" alt="">
+    <img src="https://picsum.photos/seed/nightgarden/1600/1100" alt="">
+    <img src="https://picsum.photos/seed/paperorchestra/1600/1100" alt="">
+    <img src="https://picsum.photos/seed/signalfires/1600/1100" alt="">
+    <b>Placeholder photo</b>
+  </div>
+  <header class="top"><a href="#home" data-go="home">Will Kommor</a><nav><a href="#home" data-go="home">Work</a><a href="#">About</a></nav></header>
+  <div class="v v-home on">
+    <h1 class="h" id="intro">Interactive media for play and places</h1>
+    <ul class="rows">
+      <li><a href="#p0" data-open="0"><span class="n">01</span><span class="t h">Tide Table</span><span class="y">2026</span></a></li>
+      <li><a href="#p1" data-open="1"><span class="n">02</span><span class="t h">Night Garden</span><span class="y">2025</span></a></li>
+      <li><a href="#p2" data-open="2"><span class="n">03</span><span class="t h">Paper Orchestra</span><span class="y">2025</span></a></li>
+      <li><a href="#p3" data-open="3"><span class="n">04</span><span class="t h">Signal Fires</span><span class="y">2024</span></a></li>
+    </ul>
+  </div>
+  <div class="v v-project">
+    <div id="tblock"><p class="small kicker" data-f="Project {n} · {k}">Project 01 · Exhibit interactive</p>
+    <h1 class="h" id="ptitle"><span class="ln">Tide</span><span class="ln">Table</span></h1></div>
+    <p id="meta"><b>Role</b><span data-f="{r}">Design, code</span><br><b>Year</b><span data-f="{y}">2026</span></p>
+  </div>
+</section>
+<section id="pbody" class="v v-project">
+  <p class="lede">Placeholder summary. A sentence or two on what the piece is, who it was for and the room it lived in.</p>
+  <h2 class="h">The idea</h2><p>Placeholder paragraph about the brief. Two or three sentences at most.</p>
+  <h2 class="h">The build</h2><p>Placeholder paragraph about how it was made and what was hard. Two or three sentences at most.</p>
+  <a class="next" href="#" id="next"><span class="small">Next project</span><span class="h" id="nextname">Night Garden</span></a>
+  <p style="margin-top:28px"><a href="#home" data-go="home">← Back to the index</a></p>
+</section>
+</div>
+
+<script src="../cuts.js?v=13"></script>
+<script src="../bar.js?v=13"></script>
+<script>
+const P = [
+  { t: ['Tide', 'Table'], k: 'Exhibit interactive', r: 'Design, code', y: 2026 },
+  { t: ['Night', 'Garden'], k: 'Installation', r: 'Design, code', y: 2025 },
+  { t: ['Paper', 'Orchestra'], k: 'Web', r: 'Code, sound', y: 2025 },
+  { t: ['Signal', 'Fires'], k: 'Game', r: 'Design', y: 2024 },
+];
+window.X = {
+  fill: [-1, 1], img: [1, -1], tone: 'xx',
+  poses: {
+    home:    { desk: { a: [-.03, .13], b: [.94, .84], off: .022 }, phone: { a: [-.03, .09], b: [.95, .88], off: .02 } },
+    project: { desk: { a: [-.03, .68], b: [.96, .14], off: .022 }, phone: { a: [-.03, .62], b: [.80, .18], off: .02 } },
+  },
+  vary: [0, .05, -.04, .03],
+  projects: P,
+};
+</script>
+<script src="../x.js?v=13"></script>
+</body>
+</html>

@@ -27,7 +27,7 @@ const frames = PH.map(([n, w, h]) => {
   document.getElementById('row').appendChild(f); return f.querySelector('iframe');
 });
 const bar = document.getElementById('bar');
-bar.innerHTML = [1,2,3,4,5].map(i => `<a href="?s=${i}${pass ? '&' + pass : ''}">Study ${i}</a>`).join('') +
+bar.innerHTML = [1,2,3,4,5,6,7].map(i => `<a href="?s=${i}${pass ? '&' + pass : ''}">Study ${i}</a>`).join('') +
   ' <button data-y="0">top</button><button data-y="500">scroll 500</button><button data-y="1200">scroll 1200</button><button data-y="2400">scroll 2400</button><button data-g="0">view 1</button><button data-g="1">view 2</button><button data-g="2">view 3</button>';
 bar.onclick = e => { const b = e.target.closest('button'); if (!b) return;
   frames.forEach(f => { if (b.dataset.y) f.contentWindow.scrollTo(0, +b.dataset.y);
