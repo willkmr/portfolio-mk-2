@@ -4,6 +4,6 @@
   const q = location.search;
   const nav = document.createElement('nav'); nav.className = 'sbar'; nav.setAttribute('aria-label', 'Studies');
   nav.innerHTML = `<a class="all" href="../${q}">All studies</a>` +
-    [1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<a href="../${i}/${q}"${i === cur ? ' aria-current="page"' : ''}>${i}</a>`).join('');
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `<a href="../${i}/${q}"${i === cur ? ' aria-current="page"' : ''}>${i}</a>`).join('');
   document.body.appendChild(nav);
 })();

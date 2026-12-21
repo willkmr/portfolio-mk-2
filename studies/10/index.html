@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-study="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study 10: Three cuts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=League+Gothic&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../study.css?v=16">
+<style>
+/* Study 1's layout (after Adcker): one centred stack of huge type, small notes beside it, an ink floor holding the work.
+   The cuts are three, at clearly different angles, spaced apart, so their overlaps make a few large shades, not slivers.
+   Each runs from the left edge to the right edge and fills below it, so everything under the lowest one is ink:
+   the floor runs on into the work list with no edge cut off at the bottom of a section. */
+#page{min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px var(--pad);font-weight:600;font-size:14px}
+.top nav{display:flex;gap:22px}.top a{text-decoration:none}
+#hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:40px var(--pad) 18vh}
+#stack{text-align:center;font-size:clamp(64px,min(15vw,19vh),232px);font-size:clamp(64px,min(15vw,19svh),232px);line-height:.92}
+#stack .ln{display:block}
+.h .slot{font-size:inherit;padding:0;display:inline-block;width:.62em;height:.62em;vertical-align:.08em;margin:0 .06em}
+.note{position:absolute;font-size:13px;font-weight:500;max-width:15ch;line-height:1.35}
+.n1{left:var(--pad);top:30%}.n2{right:var(--pad);top:26%;text-align:right}
+#work{padding:12vh var(--pad) 10vh;color:var(--paper)}
+#work .label{display:flex;justify-content:space-between;border-bottom:1px solid currentColor;padding-bottom:10px}
+.rows{list-style:none;margin:0;padding:0}
+.rows a{display:grid;grid-template-columns:48px 1fr auto;gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid rgba(243,239,230,.25);text-decoration:none}
+.rows .t{font-size:clamp(40px,6vw,84px);text-align:center}
+.rows .n,.rows .y{font-size:13px;opacity:.7}.rows .y{text-align:right;min-width:48px}
+.end{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-top:12vh;flex-wrap:wrap}
+.end .h{font-size:clamp(56px,9vw,140px)}
+.end a{font-weight:600}
+.v{transition:opacity .3s ease}.v:not(.on){display:none}.fading .v{opacity:0}
+.v-project.on{display:block}
+#hero .v-project{max-width:60%}
+.kicker{margin:0 0 18px}
+#ptitle{font-size:clamp(110px,22vw,340px);line-height:.84;text-align:left}
+#ptitle .ln{display:block}
+.plede{font-size:clamp(18px,1.6vw,24px);max-width:34ch;margin-top:26px}
+#pbody{padding:8vh var(--pad) 16vh;color:var(--paper)}
+#pbody>*{max-width:760px}
+#pbody .pimg{display:block;width:100%;max-width:1100px;aspect-ratio:16/10;object-fit:cover;margin-bottom:48px;background:#2a2940}
+#pbody .h{font-size:44px;margin:0 0 10px}
+.top a{text-decoration:none}
+@media (max-width:640px){
+  #hero .v-project{max-width:none}
+  .plede{font-size:16px}
+  #ptitle{font-size:30vw}
+  #stack{font-size:20.5vw}
+  .note.n1{position:static;margin:26px auto 0;text-align:center;max-width:26ch}.n2{display:none}
+  .rows a{grid-template-columns:28px 1fr auto}.rows .t{text-align:left}
+}
+</style>
+</head>
+<body>
+<div id="page" class="field">
+  <header class="top"><a href="#home" data-go="home">Will Kommor</a><nav><a href="#home" data-go="home">Index</a><a href="#">About</a></nav></header>
+  <section id="hero">
+    <div class="v v-home on">
+    <h1 class="h" id="stack"><span class="ln">Interactive</span><span class="ln">( <span class="slot ph"></span> ) media</span><span class="ln">for play</span><span class="ln">and places</span></h1>
+    <p class="note n1">Designer and developer. Placeholder copy for the study.</p>
+    <p class="note n2">Showreel 2019–2026, coming soon.</p>
+    </div>
+    <div class="v v-project">
+      <h1 class="h" id="ptitle"><span class="ln">Tide</span><span class="ln">Table</span></h1>
+      <p class="plede">Placeholder summary. A table-sized interactive where visitors pull the tide in and out and watch the shoreline answer.</p>
+    </div>
+  </section>
+  <section id="work" class="v v-home on">
+    <div class="label small"><span>Selected work</span><span>06</span></div>
+    <ul class="rows">
+      <li><a href="#tide-table" data-go="project"><span class="n">01</span><span class="t h">Tide Table</span><span class="y">2026</span></a></li>
+      <li><a href="#tide-table" data-go="project"><span class="n">02</span><span class="t h">Night Garden</span><span class="y">2025</span></a></li>
+      <li><a href="#tide-table" data-go="project"><span class="n">03</span><span class="t h">Paper Orchestra</span><span class="y">2025</span></a></li>
+      <li><a href="#tide-table" data-go="project"><span class="n">04</span><span class="t h">Signal Fires</span><span class="y">2024</span></a></li>
+      <li><a href="#tide-table" data-go="project"><span class="n">05</span><span class="t h">Lantern Walk</span><span class="y">2023</span></a></li>
+      <li><a href="#tide-table" data-go="project"><span class="n">06</span><span class="t h">Small Weathers</span><span class="y">2022</span></a></li>
+    </ul>
+    <div class="end" id="end"><p class="h">Say hello</p><a href="#">hello@example.com</a></div>
+  </section>
+  <section id="pbody" class="v v-project">
+    <img class="pimg" src="https://picsum.photos/seed/tidetable/1600/1000" alt="Placeholder photo">
+    <h2 class="h">The idea</h2><p>Placeholder paragraph about the brief and the room the piece lived in. Two or three sentences at most.</p>
+    <h2 class="h">The build</h2><p>Placeholder paragraph about how it was made and what was hard. Two or three sentences at most.</p>
+    <p><a href="#home" data-go="home">← Back to the index</a></p>
+  </section>
+</div>
+<script src="../cuts.js?v=16"></script>
+<script src="../bar.js?v=16"></script>
+<script>
+// Three cuts, each a line from the left edge (yl) to the right edge (yr), as fractions of the first screen's height.
+// All fill below, so the page steps paper, yellow, coral, then ink under the lowest line.
+// Angles are far apart (one falls, one rises, one nearly flat) and their crossings are spread out, so there are no bundles.
+const R = Cuts.RISO;
+const page = document.getElementById('page'), hero = document.getElementById('hero');
+const field = new Cuts.Field(page, { cuts: [{}, {}, {}], colors: [R[0], R[1], R[2], R[4]] });
+const POSE = {
+  home:    { desk: [[.40, .78], [.86, .48], [.52, .56]], phone: [[.40, .60], [.70, .44], [.60, .56]] },
+  project: { desk: [[.30, .95], [.80, .25], [.58, .70]], phone: [[.25, .62], [.72, .30], [.50, .58]] },
+};
+let view = 'home', S = null, A = null, B = null, t0 = 0, pointer = 0, eased = 0;
+const phone = () => field.w < 640;
+const target = v => POSE[v][phone() ? 'phone' : 'desk'];
+const ease = Cuts.ease.inOut;
+function pose(t) {
+  if (B) { const k = performance.now() - t0;
+    S = A.map((l, i) => { const e = ease(Math.max(0, Math.min(1, (k - i * 90) / 1400))); return [l[0] + (B[i][0] - l[0]) * e, l[1] + (B[i][1] - l[1]) * e]; });
+    if (k > 1400 + 180) { S = B; A = B = null; } }
+  if (!S) S = target(view);
+  const hh = hero.offsetHeight, top = hero.offsetTop, w = field.w;
+  field.cuts.forEach((c, i) => {
+    // A slow drift, different for each line, and a small tilt that follows the mouse.
+    const d = Math.sin(t * .3 + i * 2.1) * .012, tilt = eased * .04 * (i === 1 ? -1 : 1);
+    const yl = S[i][0] + d - tilt, yr = S[i][1] - d + tilt;
+    c.px = 0; c.py = top + yl * hh; c.n = Math.atan2(w, -(yr - yl) * hh) * 180 / Math.PI;
+  });
+}
+field.on(k => { if (k === 'layout') { if (!B) S = target(view); pose(0); } });
+field.flip(document.getElementById('stack'), 3);
+field.flip(document.getElementById('ptitle'), 3);
+field.tone(document.querySelectorAll('.top nav, .note'), 3);
+pose(0); field.layout();
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pointer = e.clientX / innerWidth - .5; });
+Cuts.loop(hero, t => { eased += (pointer - eased) * .04; pose(t); field.redraw(); });
+const go = window.go = v => {
+  if (typeof v === 'number') v = ['home', 'project'][Math.min(v, 1)];
+  if (v === view) return; view = v;
+  page.classList.add('fading');
+  setTimeout(() => {
+    scrollTo(0, 0);
+    document.querySelectorAll('.v').forEach(el => el.classList.toggle('on', el.classList.contains('v-' + v)));
+    field.measure();
+    A = S.map(l => [...l]); B = target(v); t0 = performance.now();
+    if (Cuts.REDUCED) { A = B = null; S = target(v); pose(0); field.redraw(); }
+    requestAnimationFrame(() => page.classList.remove('fading'));
+  }, 300);
+};
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); } });
+</script>
+</body>
+</html>
